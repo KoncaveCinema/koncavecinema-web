@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 import { ErrorCode } from "@/api";
 import { Button } from "@/components/ui/button";
-import { useNow } from "@/hooks/use-now";
+import { useClock, useNow } from "@/hooks/use-now";
 
 import { useRoom } from "./room-store";
 import { RoomMessage } from "./screens";
@@ -24,6 +24,19 @@ function KnockAgain() {
   );
 }
 
+/** No answer for a while: knock again, which reaches the host afresh */
+function StillWaiting() {
+  const knockAfter = useRoom((state) => state.knockAfter);
+  const connection = useRoom((state) => state.connection);
+  const ready = useClock((now) => now !== null && now >= knockAfter);
+  if (!ready) return null;
+  return (
+    <Button size="lg" variant="outline" onClick={() => connection?.knock()}>
+      Knock again
+    </Button>
+  );
+}
+
 /**
  * The suite's door, for everyone not yet inside: joining, a guest waiting for the host, turned
  * away for now (still listening, as the host may let them in during the wait), or removed.
@@ -36,7 +49,12 @@ export function SuiteDoor({ backToPass }: { backToPass: ReactNode }) {
 
   if (admission === "waiting") {
     return (
-      <RoomMessage icon={DoorClosed} tone="lobby" title="Waiting for the host to let you in">
+      <RoomMessage
+        icon={DoorClosed}
+        tone="lobby"
+        title="Waiting for the host to let you in"
+        actions={<StillWaiting />}
+      >
         <p>Your host can see you&apos;re here. The film opens the moment they let you in.</p>
       </RoomMessage>
     );

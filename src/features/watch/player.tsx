@@ -201,6 +201,12 @@ export default function Player({
     }
     const position = ownPace ? from : roomPosition();
     if (position !== undefined) player.currentTime = position;
+    // The host has the suite paused (a guest let in mid-pause): wait on their frame. The resume
+    // plays it, and asks for a tap then if the browser wants one
+    if (suiteNow()?.paused) {
+      setNeedsTap(false);
+      return;
+    }
     player.play().then(
       () => setNeedsTap(false),
       // The browser wants a tap before sound plays
