@@ -94,5 +94,8 @@
     "*.{json,md,css,yml,yaml}": [
       "prettier --write"
     ]
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }
