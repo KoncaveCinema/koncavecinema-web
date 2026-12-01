@@ -11,6 +11,7 @@ import {
   RotateCcw,
   RotateCw,
   UserMinus,
+  UserPlus,
   Volume2,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -18,7 +19,9 @@ import { useState, type ReactNode } from "react";
 import type { SuiteMember } from "@/api/rooms/rooms-schemas";
 import { ConfirmDialog } from "@/components/console/confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { InviteButtons, inviteLink } from "@/features/booking/invite-links";
 import { useServerNow } from "@/hooks/use-now";
 import { formatCountdown } from "@/lib/format";
 
@@ -252,12 +255,47 @@ function PlaybackControls() {
   );
 }
 
+/** The host's invite link, without leaving the room */
+function InviteGuests({ code, seatsLeft }: { code: string; seatsLeft: number }) {
+  const link = inviteLink(code);
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button size="sm" variant="ghost">
+          <UserPlus data-icon="inline-start" />
+          Invite
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-80 space-y-3">
+        <p className="text-sm">
+          Room for {seatsLeft} more. Each guest signs in, takes a seat and knocks.
+        </p>
+        <code className="block truncate rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-xs">
+          {link}
+        </code>
+        <div className="flex gap-2">
+          <InviteButtons link={link} size="sm" />
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 /**
  * A private suite's people and voice, above its chat. Everyone gets the microphone and who's
- * here, with a ring on whoever is talking. The host also lets knocking guests in, mutes or
- * removes guests, and pauses or moves the film for the whole suite.
+ * here, with a ring on whoever is talking. The host also invites guests, lets knocking guests in,
+ * mutes or removes guests, and pauses or moves the film for the whole suite.
  */
-export function SuitePanel({ ticketId, alias }: { ticketId: string; alias: string | undefined }) {
+export function SuitePanel({
+  ticketId,
+  alias,
+  invite,
+}: {
+  ticketId: string;
+  alias: string | undefined;
+  /** The host's invite code and the seats still free; null once the suite is full */
+  invite: { code: string; seatsLeft: number } | null;
+}) {
   const suite = useRoom((state) => state.suite);
   const muted = useRoom((state) => state.muted);
   const connection = useRoom((state) => state.connection);
@@ -285,12 +323,15 @@ export function SuitePanel({ ticketId, alias }: { ticketId: string; alias: strin
         <p className="text-sm font-semibold">
           Your suite · {present} of {suite.maxCapacity}
         </p>
-        {host && others.length > 0 && (
-          <Button size="sm" variant="ghost" onClick={() => connection?.muteAll()}>
-            <MicOff data-icon="inline-start" />
-            Mute all
-          </Button>
-        )}
+        <span className="flex shrink-0 gap-1">
+          {host && invite && <InviteGuests code={invite.code} seatsLeft={invite.seatsLeft} />}
+          {host && others.length > 0 && (
+            <Button size="sm" variant="ghost" onClick={() => connection?.muteAll()}>
+              <MicOff data-icon="inline-start" />
+              Mute all
+            </Button>
+          )}
+        </span>
       </header>
 
       <VoiceControls />

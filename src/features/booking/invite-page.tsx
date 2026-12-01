@@ -13,7 +13,8 @@ import { PageSkeleton } from "@/features/auth/require-session";
 import { ScreenAliasForm } from "@/features/auth/screen-alias-form";
 import { verifyEmailHref } from "@/features/auth/links";
 import { useSession } from "@/features/auth/session";
-import { ErrorCode, toApiError } from "@/api";
+import { ErrorCode, serverOffset, toApiError } from "@/api";
+import { screeningPhase } from "@/lib/screening-window";
 import { useClaimInvite, useGetInvitePreview } from "@/api/tickets/tickets-api";
 import type { InvitePreview } from "@/api/tickets/tickets-schemas";
 
@@ -97,14 +98,22 @@ export function InvitePage({ params }: { params: Promise<{ code: string }> }) {
   const claim = useClaimInvite(code);
   const next = encodeURIComponent(pathname);
 
-  /** Takes the seat, then opens the new pass: everything the guest needs next is there */
+  /**
+   * Takes the seat. With the doors open (the lobby, or the film playing) the guest goes straight
+   * in and knocks; before that, to the new pass, with its countdown and calendar
+   */
   function takeSeat() {
     claim.mutate(undefined, {
       onSuccess: (ticket) => {
         toast.success("You're on the list", {
           description: `Your pass is ${ticket.seatIdentifier}.`,
         });
-        router.replace(`/dashboard/tickets/${ticket.id}`);
+        const phase = screeningPhase(ticket, Date.now() + serverOffset());
+        router.replace(
+          phase === "lobby" || phase === "live"
+            ? `/watch/${ticket.id}`
+            : `/dashboard/tickets/${ticket.id}`,
+        );
       },
       // The address isn't confirmed yet: the code step, then back to this invite
       onError: (error) => {

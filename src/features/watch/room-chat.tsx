@@ -34,6 +34,8 @@ import { voiceLeft } from "./suite-voice";
 
 /** Asking again after "the room isn't open yet" (a clock a few seconds apart from the API's) */
 const REJOIN_MS = 15_000;
+/** A guest still waiting after this may knock again, in case the host never saw the first */
+const KNOCK_AGAIN_MS = 30_000;
 
 const myAlias = () => useSession.getState().user?.publicScreenAlias ?? undefined;
 
@@ -110,7 +112,8 @@ export function useRoomChat(ticketId: string, enabled: boolean) {
         }
         set({ suite, admission: null });
       },
-      onWaiting: () => set({ admission: "waiting" }),
+      // No answer by then (the host's list missed it): the guest may knock again
+      onWaiting: () => set({ admission: "waiting", knockAfter: Date.now() + KNOCK_AGAIN_MS }),
       onAdmitted: (clock) =>
         set((state) => ({ admission: null, suite: state.suite && { ...state.suite, clock } })),
       onDenied: (seconds) => set({ admission: "denied", knockAfter: Date.now() + seconds * 1000 }),

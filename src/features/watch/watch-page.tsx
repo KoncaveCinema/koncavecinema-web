@@ -93,11 +93,24 @@ function useChatHidden() {
 }
 
 /**
- * /watch/[ticketId]: the screening room. Counts down to the lobby, asks the API for playback
- * once the doors open, then plays the room's moment. Every refusal has its own screen with the
- * way on; the pass and the API's checks decide, never the page.
+ * /watch/[ticketId]: the screening room. Every visit opens a fresh room. Next keeps a page left
+ * behind and restores it, state and all, on the way back; a room restored like that would hold
+ * the playback session it gave back on leaving, and a suite's host would lose the knocks
+ * waiting for them when it fell over.
  */
 export function WatchPage({ params }: { params: Promise<{ ticketId: string }> }) {
+  const [visit, setVisit] = useState(0);
+  // Leaving hides the page and runs this; coming back then mounts a new room
+  useEffect(() => () => setVisit((count) => count + 1), []);
+  return <WatchRoom key={visit} params={params} />;
+}
+
+/**
+ * The screening room. Counts down to the lobby, asks the API for playback once the doors open,
+ * then plays the room's moment. Every refusal has its own screen with the way on; the pass and
+ * the API's checks decide, never the page.
+ */
+function WatchRoom({ params }: { params: Promise<{ ticketId: string }> }) {
   const { ticketId } = use(params);
   const ticket = useGetTicket(ticketId, useSignedIn());
   const [attempt, setAttempt] = useState(0);
@@ -120,11 +133,13 @@ export function WatchPage({ params }: { params: Promise<{ ticketId: string }> })
   // suite the same connection carries the knock, the host's controls and the shared clock
   const chatOn = doorsOpen && pass !== undefined && !ownPace;
   useRoomChat(ticketId, chatOn);
-  const roomOpen = useRoom((state) => state.status === "open");
+  // Joined once the room has answered; a reconnect keeps it, so voice and the suite's panel
+  // stay up through a blip rather than starting over
+  const joined = useRoom((state) => state.room !== null);
   const admission = useRoom((state) => state.admission);
   const suiteClock = useRoom((state) => state.suite?.clock ?? null);
   // A suite guest is in once the host has let them in (the host always is)
-  const inSuite = suitePass && roomOpen && admission === null;
+  const inSuite = suitePass && joined && admission === null;
   useSuiteVoice(ticketId, inSuite);
 
   // Playback is asked for once the doors open (in a suite, once the member is in), and again
@@ -145,6 +160,12 @@ export function WatchPage({ params }: { params: Promise<{ ticketId: string }> })
   // Outside a suite (knocking, turned away) there is no chat to show
   const showChat = chatOn && !chatHidden && (!suitePass || inSuite);
   const alias = useSession((state) => state.user?.publicScreenAlias ?? undefined);
+  // The same seats the pass page counts: claimed passes, not who's in the room right now
+  const seatsLeft = pass ? Math.max(0, (pass.suiteSeats ?? 0) - (pass.suiteSeatsTaken ?? 1)) : 0;
+  const invite =
+    pass?.isSuiteHost && pass.roomInviteCode && seatsLeft > 0
+      ? { code: pass.roomInviteCode, seatsLeft }
+      : null;
 
   const retry = () => {
     setEnded(null);
@@ -458,7 +479,7 @@ export function WatchPage({ params }: { params: Promise<{ ticketId: string }> })
         </div>
         {showChat ? (
           <div className="flex flex-col gap-4 lg:min-h-0 lg:w-88 lg:shrink-0">
-            {suitePass && <SuitePanel ticketId={ticketId} alias={alias} />}
+            {suitePass && <SuitePanel ticketId={ticketId} alias={alias} invite={invite} />}
             <RoomChat
               ticketId={ticketId}
               closing={phase === "ended" || ended !== null}
