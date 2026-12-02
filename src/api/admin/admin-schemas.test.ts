@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import { featuredPlacementsSchema } from "./featured-schemas";
 import { adminFilmPageSchema, adminFilmSchema } from "./films-schemas";
 import { adminMemberSchema, memberTwoFactorResetSchema } from "./members-schemas";
 import { adminOverviewSchema, adminPaymentPageSchema } from "./money-schemas";
+import { settingSchema } from "./settings-schemas";
 import { adminShowtimePageSchema } from "./showtimes-schemas";
 import { auditEntriesPageSchema, staffMemberSchema } from "./staff-schemas";
 
@@ -297,5 +299,42 @@ describe("admin schemas", () => {
       },
     ]);
     expect(featured[0]?.hiddenReason).toBe("NO_OPEN_SCREENING");
+  });
+
+  it("reads finance settings of either kind, in a group it doesn't know yet too", () => {
+    const common = {
+      description: "…",
+      question: "2.1",
+      permission: "finance.settings",
+      isDefault: false,
+      updatedAt: "2026-12-01T10:00:00.000Z",
+      updatedBy: { id: "u1", email: "owner@koncave.com" },
+    };
+    const settings = z.array(settingSchema).parse([
+      {
+        ...common,
+        key: "tax.vatEnabled",
+        group: "tax",
+        label: "Charge VAT",
+        type: "boolean",
+        value: false,
+        defaultValue: false,
+      },
+      {
+        ...common,
+        key: "levy.cinemaPercent",
+        group: "levy",
+        label: "Cinema levy",
+        type: "number",
+        unit: "percent",
+        min: 0,
+        max: 10,
+        decimals: 2,
+        value: 2.5,
+        defaultValue: 0,
+      },
+    ]);
+    expect(settings.map((setting) => setting.type)).toEqual(["boolean", "number"]);
+    expect(settings[1]).toMatchObject({ group: "levy", unit: "percent", decimals: 2 });
   });
 });

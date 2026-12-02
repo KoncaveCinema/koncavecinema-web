@@ -4,6 +4,7 @@ import {
   BadgePercent,
   Clapperboard,
   CreditCard,
+  Landmark,
   LayoutGrid,
   ReceiptText,
   ScrollText,
@@ -51,6 +52,12 @@ const audit: NavItem = {
   icon: ScrollText,
   superAdminOnly: true,
 };
+const finance: NavItem = {
+  href: "/admin/settings",
+  label: "Finance",
+  icon: Landmark,
+  superAdminOnly: true,
+};
 
 /** Every section, with the refunds still waiting beside Refunds. A member account sees none. */
 function useSections(): NavSection[] {
@@ -61,7 +68,7 @@ function useSections(): NavSection[] {
     { title: "Catalogue", items: [overview, films, showtimes, featured] },
     { title: "Money", items: [sales, { ...refunds, badge: waiting }, payments] },
     { title: "Support", items: [members] },
-    { title: "Super admin", items: [staff, audit] },
+    { title: "Super admin", items: [staff, audit, finance] },
   ];
 }
 
@@ -82,7 +89,7 @@ export function AdminTabs() {
       tabs={[overview, films, showtimes, members]}
       more={[
         { title: "Money", items: [sales, refunds, payments] },
-        { title: "Super admin", items: [staff, audit] },
+        { title: "Super admin", items: [staff, audit, finance] },
       ]}
     />
   );

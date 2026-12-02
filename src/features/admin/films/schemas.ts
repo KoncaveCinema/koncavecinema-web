@@ -24,10 +24,21 @@ export const filmSchema = z.object({
     .trim()
     .min(1, "Name the producer or production company.")
     .max(255, "Keep it under 255 characters."),
-  producerRevenueSplit: z.coerce
-    .number<string | number>()
-    .min(50, "The producer's share is between 50% and 95%.")
-    .max(95, "The producer's share is between 50% and 95%."),
+  // Empty: the default share. The allowed range is a finance setting the API checks; 50 to 95
+  // is its hard limit
+  producerRevenueSplit: z
+    .union([
+      z.literal("").transform(() => undefined),
+      z.coerce
+        .number<string | number>()
+        .min(50, "The producer's share is between 50% and 95%.")
+        .max(95, "The producer's share is between 50% and 95%.")
+        .refine(
+          (share) => /^\d+(\.\d{1,2})?$/.test(String(share)),
+          "Use at most 2 decimal places.",
+        ),
+    ])
+    .optional(),
   watermarkMode: z.enum(WATERMARK_MODES),
 });
 
