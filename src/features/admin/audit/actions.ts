@@ -6,6 +6,7 @@ const ACRONYMS = new Set(["KYC", "OTP", "NFVCB"]);
  * "Password check failed". ADMIN_ is dropped, as the log already says who acted.
  */
 export function auditActionLabel(action: string): string {
+  if (action === "ADMIN_SETTING_CHANGED") return "Finance setting changed";
   const words = action
     .replace(/^ADMIN_/, "")
     .split("_")
@@ -16,14 +17,20 @@ export function auditActionLabel(action: string): string {
 }
 
 /**
- * A one-line reading for an entry whose numbers say more than who acted: the API's chat
- * moderation summary (`{ showtimeId, flagged: { userId: count } }`, once a minute). Null for
- * everything else.
+ * A one-line reading for an entry whose numbers say more than who acted: a finance setting's
+ * change (`{ key, from, to, reason }`), or the API's chat moderation summary
+ * (`{ showtimeId, flagged: { userId: count } }`, once a minute). Null for everything else.
  */
 export function auditSummary(
   action: string,
   metadata: Record<string, unknown> | null,
 ): string | null {
+  if (action === "ADMIN_SETTING_CHANGED") {
+    const { key, from, to, reason } = metadata ?? {};
+    if (typeof key !== "string") return null;
+    const change = `${key}: ${String(from)} → ${String(to)}`;
+    return typeof reason === "string" ? `${change} · ${reason}` : change;
+  }
   if (action !== "CHAT_MODERATION_SUMMARY") return null;
   const flagged = metadata?.flagged;
   if (typeof flagged !== "object" || flagged === null) return null;

@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ErrorCode, toApiError } from "@/api";
+import { ErrorCode, toApiError, type ApiError } from "@/api";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,14 +23,15 @@ import { useStaffSignedIn } from "../require-staff";
 
 const MINUTE = 60_000;
 
-function refusal(code: string | undefined): string {
-  switch (code) {
+export function refusal(error: ApiError): string {
+  switch (error.code) {
     case ErrorCode.MOVIE_NOT_PUBLISHED:
       return "Only published films can be scheduled. Publish the film first.";
     case ErrorCode.SHOWTIME_START_IN_PAST:
       return "Choose a start time in the future.";
     case ErrorCode.PRICE_OUT_OF_RANGE:
-      return "The base price is between ₦2,500 and ₦10,000.";
+      // The range is a finance setting, so only the API's message knows it
+      return error.message;
     case ErrorCode.CURRENCY_NOT_OFFERED:
       return "Showtimes are priced in naira only.";
     case ErrorCode.PRICE_LOCKED_AFTER_SALES:
@@ -168,7 +169,7 @@ function ShowtimeForm({
       }
       onDone();
     } catch (error) {
-      setFailure(refusal(toApiError(error).code));
+      setFailure(refusal(toApiError(error)));
     } finally {
       onPendingChange(false);
     }
@@ -241,7 +242,7 @@ function ShowtimeForm({
             onChange={(event) => setPrice(event.target.value)}
             className={cn(fieldClass, "mt-2")}
           />
-          <p className="mt-1.5 text-xs text-white/45">Per seat, before fees. ₦2,500 to ₦10,000.</p>
+          <p className="mt-1.5 text-xs text-white/45">Per seat, before fees.</p>
         </div>
         {startsAt && runtime && (
           <p className="rounded-lg bg-white/4 px-3 py-2 text-xs text-white/60">

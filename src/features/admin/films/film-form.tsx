@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { useState, type ReactNode } from "react";
 import { Controller, useForm } from "react-hook-form";
 
-import { ErrorCode, toApiError } from "@/api";
+import { ErrorCode, toApiError, type ApiError } from "@/api";
 import { useClearOnLeave } from "@/hooks/use-clear-on-leave";
 import { OptionSelect } from "@/components/console/pickers";
 import { Button } from "@/components/ui/button";
@@ -31,9 +31,19 @@ export const FILM_DEFAULTS: FilmValues = {
   durationMinutes: 100,
   ageRating: "PG",
   producerName: "",
-  producerRevenueSplit: 85,
+  // Empty: the API gives a new film the default share from Finance and compliance
+  producerRevenueSplit: undefined,
   watermarkMode: "SUBTLE",
 };
+
+/** The share outside the range the super admin allows: the API's words, or its `{ min, max }` */
+export function shareRefusal(error: ApiError): string {
+  const { min, max } = error.details;
+  if (error.message && error.message !== error.code) return error.message;
+  return typeof min === "number" && typeof max === "number"
+    ? `The producer's share must be between ${min}% and ${max}%.`
+    : "That producer's share isn't allowed. Leave it empty for the standard share.";
+}
 
 function Field({
   id,
@@ -114,7 +124,9 @@ export function FilmForm({
           ? apiError.messages.join(" ")
           : apiError.is(ErrorCode.PRODUCER_SPLIT_LOCKED)
             ? "A pass for this film has been paid, so the producer's share can't change now."
-            : "The film couldn't be saved. Please try again.",
+            : apiError.is(ErrorCode.PRODUCER_SHARE_OUT_OF_RANGE)
+              ? shareRefusal(apiError)
+              : "The film couldn't be saved. Please try again.",
       );
     }
   };
@@ -193,7 +205,9 @@ export function FilmForm({
           hint={
             splitLocked
               ? "Fixed: a pass for this film has been paid, so the share it was sold under stays."
-              : "Of the base box office, before fees. 50 to 95; 85 is the standard agreement."
+              : initial === FILM_DEFAULTS
+                ? "Of the base box office, before fees. Leave empty for the standard share."
+                : "Of the base box office, before fees. Leave empty to keep the current share."
           }
           error={errors.producerRevenueSplit?.message}
         >
@@ -201,9 +215,7 @@ export function FilmForm({
             id="producerRevenueSplit"
             type="number"
             inputMode="decimal"
-            min={50}
-            max={95}
-            step={0.5}
+            step={0.01}
             {...register("producerRevenueSplit")}
             readOnly={splitLocked}
             aria-invalid={Boolean(errors.producerRevenueSplit)}

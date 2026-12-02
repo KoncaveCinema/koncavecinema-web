@@ -81,6 +81,8 @@ export const refetchAfter: Record<string, readonly string[]> = {
   changeStaffRole: ["/admin/staff", "/admin/audit-logs"],
   removeStaff: ["/admin/staff", "/admin/audit-logs"],
   resetStaffTwoFactor: ["/admin/staff", "/admin/audit-logs"],
+  // Finance and compliance: new reservations only, so no catalogue or pass refetch
+  updateSetting: ["/admin/settings", "/admin/audit-logs"],
 
   // Admin: the home page's featured films
   createFeaturedPlacement: ["/admin/featured", "/movies/featured", "/admin/audit-logs"],

@@ -3,14 +3,16 @@ import { describe, expect, it } from "vitest";
 import { toCsv } from "@/lib/csv";
 import { fromLagosInputs, lagosInputs } from "@/lib/format";
 import { browserSummary } from "@/lib/user-agent";
+import { ApiError, ErrorCode } from "@/api";
 
 import type { FeaturedPlacement } from "@/api/admin/featured-schemas";
 
 import { auditActionLabel, auditSummary } from "./audit/actions";
-import { showtimeChanges } from "./showtimes/showtime-dialog";
+import { refusal, showtimeChanges } from "./showtimes/showtime-dialog";
 import { hiddenText, moveInLineup } from "./featured/featured";
 import { readinessGroups, readinessSummary } from "./films/film-details-page";
-import { posterProblem } from "./films/schemas";
+import { filmSchema, posterProblem } from "./films/schemas";
+import { shareRefusal } from "./films/film-form";
 import { presetRange, rangeProblem, salesCsv } from "./money/sales";
 
 describe("sales ranges", () => {
@@ -178,6 +180,50 @@ describe("audit actions", () => {
       "1 filtered message from 1 member",
     );
     expect(auditSummary("ADMIN_CHAT_SHADOW_BAN", flagged)).toBeNull();
+  });
+
+  it("reads a finance setting's change as the key, from and to, and the reason", () => {
+    expect(auditActionLabel("ADMIN_SETTING_CHANGED")).toBe("Finance setting changed");
+    const metadata = { key: "tax.vatRatePercent", from: 7.5, to: 10, reason: "Adviser's answer" };
+    expect(auditSummary("ADMIN_SETTING_CHANGED", metadata)).toBe(
+      "tax.vatRatePercent: 7.5 → 10 · Adviser's answer",
+    );
+  });
+
+  it("shows the API's own price range when a showtime's price is outside it", () => {
+    const outside = new ApiError({
+      status: 400,
+      code: ErrorCode.PRICE_OUT_OF_RANGE,
+      messages: ["Base ticket price must be between NGN 3000 and NGN 20000."],
+    });
+    expect(refusal(outside)).toBe("Base ticket price must be between NGN 3000 and NGN 20000.");
+  });
+
+  it("leaves a film's share empty to mean the default, and explains a share outside the range", () => {
+    const film = {
+      title: "Ember & Ash",
+      synopsis: "A long enough synopsis for the form to accept it as written here.",
+      durationMinutes: 118,
+      ageRating: "PG",
+      producerName: "Harmattan Pictures",
+      watermarkMode: "SUBTLE",
+    };
+    expect(filmSchema.parse({ ...film, producerRevenueSplit: "" }).producerRevenueSplit).toBe(
+      undefined,
+    );
+    expect(filmSchema.parse({ ...film, producerRevenueSplit: "72.5" }).producerRevenueSplit).toBe(
+      72.5,
+    );
+    expect(filmSchema.safeParse({ ...film, producerRevenueSplit: "72.555" }).success).toBe(false);
+
+    const range = { min: 60, max: 90 };
+    const silent = new ApiError({
+      status: 400,
+      code: ErrorCode.PRODUCER_SHARE_OUT_OF_RANGE,
+      messages: [],
+      details: range,
+    });
+    expect(shareRefusal(silent)).toBe("The producer's share must be between 60% and 90%.");
   });
 
   it("sends only what changed when editing a showtime, never an unchanged price", () => {
