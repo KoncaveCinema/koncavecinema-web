@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { CrimsonHalo } from "@/components/brand/atmosphere";
 import { PageHero } from "@/components/layout/page-hero";
 import { Button } from "@/components/ui/button";
+import { ComplaintsEmail } from "@/features/legal/contacts";
 import { SUPPORT_EMAIL } from "@/features/support/content";
 import {
   FaqBrowser,
@@ -67,6 +68,10 @@ export default function HelpPage() {
                 <Mail className="size-4" />
                 {SUPPORT_EMAIL}
               </a>
+              <p className="mt-3 text-xs text-muted-foreground">
+                To report content or conduct, email{" "}
+                <ComplaintsEmail className="underline underline-offset-4 hover:text-foreground" />.
+              </p>
             </div>
             <Button asChild size="xl" className="mt-6 shrink-0 sm:mt-0">
               <Link href="/contact">

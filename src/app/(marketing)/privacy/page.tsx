@@ -1,6 +1,7 @@
 import { Ban, CheckCircle2, EyeOff, Fingerprint, Lock, ShieldCheck, UserCheck } from "lucide-react";
 import type { Metadata } from "next";
 
+import { DataProtectionOfficer } from "@/features/legal/contacts";
 import { TERMS_UPDATED, type TocItem } from "@/features/legal/documents";
 import { LegalPageShell } from "@/features/legal/page-shell";
 import { Badge } from "@/components/ui/badge";
@@ -437,6 +438,7 @@ export default function PrivacyPolicyPage() {
           To exercise any data rights or submit an inquiry regarding our privacy architecture,
           please contact our team:
         </p>
+        <DataProtectionOfficer />
         <div className="not-prose my-6 rounded-2xl border border-white/10 bg-surface-1/60 p-6">
           <p className="text-sm font-semibold text-foreground">Privacy &amp; Compliance Team</p>
           <div className="mt-4 flex flex-wrap gap-4 text-xs">
