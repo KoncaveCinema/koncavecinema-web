@@ -1,6 +1,7 @@
 import { AlertTriangle, Clapperboard, CreditCard, Lock, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 
+import { ComplaintsEmail } from "@/features/legal/contacts";
 import { TERMS_UPDATED, type TocItem } from "@/features/legal/documents";
 import { LegalPageShell } from "@/features/legal/page-shell";
 import { Card } from "@/components/ui/card";
@@ -252,6 +253,10 @@ export default function TermsOfUsePage() {
         <p>
           We may mute, remove or ban accounts that break these rules, including through moderation
           in the screening room.
+        </p>
+        <p>
+          To report a film&rsquo;s content or another member&rsquo;s conduct, email{" "}
+          <ComplaintsEmail />.
         </p>
       </section>
 

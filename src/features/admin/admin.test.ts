@@ -14,6 +14,13 @@ import { readinessGroups, readinessSummary } from "./films/film-details-page";
 import { filmSchema, posterProblem } from "./films/schemas";
 import { shareRefusal } from "./films/film-form";
 import { presetRange, rangeProblem, salesCsv } from "./money/sales";
+import {
+  compactNaira,
+  monthLabel,
+  thresholdScale,
+  turnoverCsv,
+  turnoverFilename,
+} from "./money/turnover";
 
 describe("sales ranges", () => {
   // Wednesday 4 November 2026, noon in Lagos
@@ -182,11 +189,27 @@ describe("audit actions", () => {
     expect(auditSummary("ADMIN_CHAT_SHADOW_BAN", flagged)).toBeNull();
   });
 
-  it("reads a finance setting's change as the key, from and to, and the reason", () => {
-    expect(auditActionLabel("ADMIN_SETTING_CHANGED")).toBe("Finance setting changed");
+  it("reads a setting's change as the key, from and to, and the reason", () => {
+    expect(auditActionLabel("ADMIN_SETTING_CHANGED")).toBe("Setting changed");
     const metadata = { key: "tax.vatRatePercent", from: 7.5, to: 10, reason: "Adviser's answer" };
     expect(auditSummary("ADMIN_SETTING_CHANGED", metadata)).toBe(
       "tax.vatRatePercent: 7.5 → 10 · Adviser's answer",
+    );
+  });
+
+  it("reads an empty compliance value as not set", () => {
+    const named = {
+      key: "compliance.dpoEmail",
+      from: null,
+      to: "dpo@example.com",
+      reason: "Named",
+    };
+    expect(auditSummary("ADMIN_SETTING_CHANGED", named)).toBe(
+      "compliance.dpoEmail: Not set → dpo@example.com · Named",
+    );
+    const cleared = { key: "compliance.ndpcLevel", from: "EXTRA_HIGH", to: null, reason: "Lapsed" };
+    expect(auditSummary("ADMIN_SETTING_CHANGED", cleared)).toBe(
+      "compliance.ndpcLevel: EXTRA_HIGH → Not set · Lapsed",
     );
   });
 
@@ -237,5 +260,55 @@ describe("audit actions", () => {
     });
     // The same instant written differently is no change
     expect(showtimeChanges(showtime, "2026-12-05T20:00:00+01:00", 5000)).toEqual({});
+  });
+});
+
+describe("turnover", () => {
+  const month = (name: string, gross: number, refunds = { count: 0, amount: 0 }) => ({
+    month: name,
+    payments: gross > 0 ? 2 : 0,
+    gross,
+    vat: 0,
+    gatewayFees: gross * 0.015,
+    platformShare: gross * 0.15,
+    producerShare: gross * 0.835,
+    refunds,
+  });
+  const report = {
+    currency: "NGN",
+    months: [month("2026-11", 10000), month("2026-12", 5000.5, { count: 1, amount: 5000 })],
+    last12Months: {
+      from: "2025-12-03",
+      to: "2026-12-03",
+      gross: 85_000_000,
+      alertAt: 80_000_000,
+      reachedAlert: true,
+      vatThreshold: 100_000_000,
+    },
+  };
+
+  it("names months and short amounts", () => {
+    expect(monthLabel("2026-12")).toBe("Dec 2026");
+    expect(monthLabel("2027-01")).toBe("Jan 2027");
+    expect(compactNaira(80_000_000)).toBe("₦80m");
+    expect(compactNaira(1_250_000_000)).toBe("₦1.25bn");
+    expect(compactNaira(450_000)).toBe("₦450k");
+  });
+
+  it("scales the bar to the VAT threshold, or to sales once they pass it", () => {
+    expect(thresholdScale(report.last12Months)).toEqual({ gross: 0.85, alert: 0.8, threshold: 1 });
+    const past = thresholdScale({ ...report.last12Months, gross: 125_000_000 });
+    expect(past).toEqual({ gross: 1, alert: 0.64, threshold: 0.8 });
+  });
+
+  it("exports a row per month, oldest first, and the total", () => {
+    const rows = turnoverCsv(report).replace("﻿", "").split("\r\n");
+    expect(rows[0]).toBe(
+      "Month,Payments,Gross (NGN),VAT,Gateway fees,Platform share,Producer share,Refunds due,Refunded amount",
+    );
+    expect(rows[1]).toMatch(/^2026-11,2,10000\.00,0\.00,150\.00,1500\.00,8350\.00,0,0\.00$/);
+    expect(rows[2]).toMatch(/^2026-12,2,5000\.50,/);
+    expect(rows[3]).toMatch(/^Total,4,15000\.50,.*,1,5000\.00$/);
+    expect(turnoverFilename(report)).toBe("koncave-turnover-2026-11-to-2026-12.csv");
   });
 });

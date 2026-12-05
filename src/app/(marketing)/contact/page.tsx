@@ -1,9 +1,10 @@
-import { ArrowRight, Clapperboard, LifeBuoy, Mail, Scale } from "lucide-react";
+import { ArrowRight, Clapperboard, Flag, LifeBuoy, Mail, Scale } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { PageHero } from "@/components/layout/page-hero";
+import { ComplaintsEmail } from "@/features/legal/contacts";
 import { ContactForm } from "@/features/support/contact-form";
 import { SUPPORT_EMAIL } from "@/features/support/content";
 import { cn } from "@/lib/utils";
@@ -118,6 +119,19 @@ export default function ContactPage() {
                 </li>
               ))}
             </ul>
+            <div className="mt-3 flex gap-4 rounded-2xl border border-white/8 p-5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand/12 text-brand">
+                <Flag className="size-4.5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold">Report content or conduct</span>
+                <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                  A film, a chat message or another member: email{" "}
+                  <ComplaintsEmail className="font-semibold break-all text-foreground underline underline-offset-4" />
+                  .
+                </span>
+              </span>
+            </div>
           </aside>
         </div>
       </section>

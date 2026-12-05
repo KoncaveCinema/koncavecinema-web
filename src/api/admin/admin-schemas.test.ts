@@ -5,7 +5,7 @@ import { featuredPlacementsSchema } from "./featured-schemas";
 import { adminFilmPageSchema, adminFilmSchema } from "./films-schemas";
 import { adminMemberSchema, memberTwoFactorResetSchema } from "./members-schemas";
 import { adminOverviewSchema, adminPaymentPageSchema } from "./money-schemas";
-import { settingSchema } from "./settings-schemas";
+import { settingSchema, turnoverReportSchema } from "./settings-schemas";
 import { adminShowtimePageSchema } from "./showtimes-schemas";
 import { auditEntriesPageSchema, staffMemberSchema } from "./staff-schemas";
 
@@ -306,6 +306,7 @@ describe("admin schemas", () => {
       description: "…",
       question: "2.1",
       permission: "finance.settings",
+      inEffect: true,
       isDefault: false,
       updatedAt: "2026-12-01T10:00:00.000Z",
       updatedBy: { id: "u1", email: "owner@koncave.com" },
@@ -336,5 +337,97 @@ describe("admin schemas", () => {
     ]);
     expect(settings.map((setting) => setting.type)).toEqual(["boolean", "number"]);
     expect(settings[1]).toMatchObject({ group: "levy", unit: "percent", decimals: 2 });
+  });
+
+  it("reads the compliance register's text, dates and choices, empty until set", () => {
+    const common = {
+      group: "compliance",
+      description: "…",
+      question: "4.2",
+      permission: "compliance.register",
+      inEffect: true,
+      isDefault: true,
+      updatedAt: null,
+      updatedBy: null,
+    };
+    const settings = z.array(settingSchema).parse([
+      {
+        ...common,
+        key: "compliance.dpoEmail",
+        label: "Data protection officer email",
+        type: "text",
+        maxLength: 255,
+        format: "email",
+        value: null,
+        defaultValue: null,
+      },
+      {
+        ...common,
+        key: "compliance.ndpcRenewalDate",
+        label: "NDPC registration renewal",
+        type: "date",
+        remind: true,
+        value: "2027-03-01",
+        defaultValue: null,
+      },
+      {
+        ...common,
+        key: "compliance.ndpcLevel",
+        label: "NDPC registration level",
+        type: "choice",
+        options: [{ value: "EXTRA_HIGH", label: "Extra high level (over 1,000 people)" }],
+        value: null,
+        defaultValue: null,
+      },
+      {
+        ...common,
+        key: "payouts.holdDays",
+        group: "payouts",
+        label: "Payout hold period",
+        inEffect: false,
+        type: "number",
+        unit: "days",
+        min: 0,
+        max: 60,
+        decimals: 0,
+        value: 7,
+        defaultValue: 7,
+      },
+    ]);
+    expect(settings.map((setting) => [setting.type, setting.value])).toEqual([
+      ["text", null],
+      ["date", "2027-03-01"],
+      ["choice", null],
+      ["number", 7],
+    ]);
+    expect(settings[3]).toMatchObject({ unit: "days", inEffect: false });
+  });
+
+  it("reads the turnover report", () => {
+    const report = turnoverReportSchema.parse({
+      currency: "NGN",
+      months: [
+        {
+          month: "2026-12",
+          payments: 3,
+          gross: 15000,
+          vat: 0,
+          gatewayFees: 225.5,
+          platformShare: 2250,
+          producerShare: 12524.5,
+          refunds: { count: 1, amount: 5000 },
+        },
+      ],
+      last12Months: {
+        from: "2025-12-03",
+        to: "2026-12-03",
+        gross: 15000,
+        alertAt: 80_000_000,
+        reachedAlert: false,
+        vatThreshold: 100_000_000,
+      },
+    });
+    expect(report.months[0]?.refunds).toEqual({ count: 1, amount: 5000 });
+    expect(report.last12Months.reachedAlert).toBe(false);
   });
 });
