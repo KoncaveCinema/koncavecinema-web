@@ -32,6 +32,7 @@ const GROUPS: Record<string, string> = {
   payouts: "Payouts",
   refunds: "Refunds",
   members: "Members",
+  support: "Support",
   compliance: "Compliance register",
 };
 const GROUP_ORDER = Object.keys(GROUPS);
@@ -62,11 +63,12 @@ export function groupSettings(settings: Setting[]): [string, Setting[]][] {
   return [...groups].sort(([a], [b]) => rank(a) - rank(b));
 }
 
-/** A number in its unit: 7.5%, ₦2,500, 7 days, 1 minute */
-function inUnit(value: number, unit: NumberSetting["unit"]): string {
+/** A number in its unit: 7.5%, ₦2,500, 7 days, 1 minute, 3 requests */
+function inUnit(value: number, unit: string): string {
   if (unit === "naira") return formatMoney(value);
   if (unit === "percent") return `${value}%`;
-  return `${value} ${value === 1 ? unit.slice(0, -1) : unit}`;
+  // Units arrive in the plural; one of anything drops the "s"
+  return `${value} ${value === 1 && unit.endsWith("s") ? unit.slice(0, -1) : unit}`;
 }
 
 /** A value as people read it: On, 7.5%, ₦2,500, 30 minutes, 1 Mar 2027, Not set */

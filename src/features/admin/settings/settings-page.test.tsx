@@ -156,6 +156,11 @@ describe("finance and compliance settings", () => {
     const [, renewal, level] = register as [Setting, Setting, Setting];
     expect(settingValueLabel(holdDays, 7)).toBe("7 days");
     expect(settingValueLabel(holdDays, 1)).toBe("1 day");
+    // A unit the page has no word for still reads, singular for one
+    const openRequests = { ...holdDays, unit: "requests" };
+    expect(settingValueLabel(openRequests, 3)).toBe("3 requests");
+    expect(settingValueLabel(openRequests, 1)).toBe("1 request");
+    expect(groupTitle("support")).toBe("Support");
     expect(settingValueLabel(renewal, "2027-03-01")).toBe("1 Mar 2027");
     expect(settingValueLabel(level, "EXTRA_HIGH")).toBe("Extra high level (over 1,000 people)");
     expect(settingValueLabel(dpoEmail, null)).toBe("Not set");

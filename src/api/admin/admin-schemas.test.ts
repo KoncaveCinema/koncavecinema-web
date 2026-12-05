@@ -401,6 +401,10 @@ describe("admin schemas", () => {
       ["number", 7],
     ]);
     expect(settings[3]).toMatchObject({ unit: "days", inEffect: false });
+    // A unit added later still parses, so the list never fails over it
+    expect(settingSchema.parse({ ...(settings[3] as object), unit: "requests" })).toMatchObject({
+      unit: "requests",
+    });
   });
 
   it("reads the turnover report", () => {
