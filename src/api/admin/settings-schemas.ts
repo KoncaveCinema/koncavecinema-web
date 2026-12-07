@@ -33,7 +33,11 @@ export const settingSchema = z.discriminatedUnion("type", [
     type: z.literal("number"),
     value: z.number(),
     defaultValue: z.number(),
-    unit: z.enum(["percent", "naira", "days", "minutes", "years"]),
+    /**
+     * percent and naira, or a word in the plural (days, minutes, months, years, requests). Read
+     * as any text, so a new unit shows as its word rather than failing the whole list
+     */
+    unit: z.string(),
     min: z.number(),
     max: z.number(),
     /** Decimal places allowed; 0 for whole numbers */

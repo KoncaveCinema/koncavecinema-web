@@ -120,6 +120,11 @@ export const ErrorCode = {
   SETTING_NOT_FOUND: "SETTING_NOT_FOUND", // 404
   SETTING_INVALID: "SETTING_INVALID", // 400, outside its limits or against another; details.key
   SETTING_UNCHANGED: "SETTING_UNCHANGED", // 400, the same value as now
+  SUPPORT_DETAILS_REQUIRED: "SUPPORT_DETAILS_REQUIRED", // 400, a link the category needs or refuses
+  SUPPORT_LINK_NOT_FOUND: "SUPPORT_LINK_NOT_FOUND", // 404, details.field names the link
+  SUPPORT_REQUEST_LIMIT: "SUPPORT_REQUEST_LIMIT", // 409, details.max open requests
+  SUPPORT_REQUEST_CLOSED: "SUPPORT_REQUEST_CLOSED", // 409, takes no reply (or reopening)
+  SUPPORT_ASSIGNEE_INVALID: "SUPPORT_ASSIGNEE_INVALID", // 400, not a member of staff
 
   IDEMPOTENCY_KEY_INVALID: "IDEMPOTENCY_KEY_INVALID",
   IDEMPOTENCY_KEY_REUSED: "IDEMPOTENCY_KEY_REUSED",

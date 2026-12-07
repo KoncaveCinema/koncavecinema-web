@@ -1,6 +1,6 @@
 "use client";
 
-import { Clapperboard, Home, Settings, Ticket } from "lucide-react";
+import { Clapperboard, Home, LifeBuoy, Settings, Ticket } from "lucide-react";
 
 import {
   BottomTabs,
@@ -20,6 +20,7 @@ const HOME = "/dashboard";
 
 const home: NavItem = { href: HOME, label: "Home", icon: Home, exact: true };
 const tickets: NavItem = { href: "/dashboard/tickets", label: "My tickets", icon: Ticket };
+const support: NavItem = { href: "/support", label: "Support", icon: LifeBuoy };
 const films: NavItem = { href: "/movies", label: "Browse films", icon: Clapperboard };
 const settings: NavItem = { href: "/dashboard/settings", label: "Settings", icon: Settings };
 
@@ -27,7 +28,10 @@ const settings: NavItem = { href: "/dashboard/settings", label: "Settings", icon
 function useSections(): NavSection[] {
   const upcoming = useGetMyTickets({ when: "upcoming" }, useSignedIn());
   return [
-    { title: "Dashboard", items: [home, { ...tickets, badge: upcoming.data?.meta.total }] },
+    {
+      title: "Dashboard",
+      items: [home, { ...tickets, badge: upcoming.data?.meta.total }, support],
+    },
     { title: "Koncave Cinema", items: [films] },
   ];
 }
