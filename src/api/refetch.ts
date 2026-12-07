@@ -73,8 +73,8 @@ export const refetchAfter: Record<string, readonly string[]> = {
   sendRefund: [...ADMIN_MONEY, "/admin/audit-logs"],
   markRefunded: [...ADMIN_MONEY, "/admin/audit-logs"],
   resendConfirmation: ["/admin/audit-logs"],
-  shadowBan: ["/admin/users", "/admin/audit-logs"],
-  liftShadowBan: ["/admin/users", "/admin/audit-logs"],
+  shadowBan: ["/admin/users", "/admin/audit-logs", "/admin/support/requests"],
+  liftShadowBan: ["/admin/users", "/admin/audit-logs", "/admin/support/requests"],
   resetMemberTwoFactor: ["/admin/users", "/admin/audit-logs"],
   cancelPass: [...ADMIN_MONEY, "/admin/showtimes", "/admin/audit-logs", "/tickets"],
   inviteStaff: ["/admin/staff", "/admin/audit-logs"],
@@ -84,6 +84,12 @@ export const refetchAfter: Record<string, readonly string[]> = {
   // Finance and compliance: new reservations only, so no catalogue or pass refetch. The turnover
   // report carries the alert amount
   updateSetting: ["/admin/settings", "/admin/audit-logs", "/admin/reports/turnover"],
+
+  // Support requests: the member's list and the staff queue (and its count in the menu)
+  createSupportRequest: ["/support/requests"],
+  replyToSupportRequest: ["/support/requests"],
+  writeSupportMessage: ["/admin/support/requests"],
+  updateSupportRequest: ["/admin/support/requests"],
 
   // Admin: the home page's featured films
   createFeaturedPlacement: ["/admin/featured", "/movies/featured", "/admin/audit-logs"],
