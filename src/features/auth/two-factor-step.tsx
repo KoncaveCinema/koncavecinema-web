@@ -12,6 +12,8 @@ import { signInWithCode } from "@/api/auth/auth-api";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+import { SUPPORT_EMAIL } from "@/features/support/content";
+
 import { CodeField, isSixDigits } from "./code-field";
 import { FieldLabel, FormAlert, fieldClass, signInFailure } from "./form-parts";
 
@@ -57,15 +59,32 @@ const isRecoveryCode = (value: string) => value.replace(/[^a-z0-9]/gi, "").lengt
  * authenticator app, or a recovery code. The challenge lives in memory only and works once,
  * for 5 minutes; when it has run out, the person starts again from the password.
  */
+/** Members who have lost both: no signed-out form, so the support address, from their own email */
+const MEMBER_LOST_HELP = (
+  <>
+    Lost your authenticator and your recovery codes? Email{" "}
+    <a
+      href={`mailto:${SUPPORT_EMAIL}`}
+      className="font-semibold text-foreground underline underline-offset-4"
+    >
+      {SUPPORT_EMAIL}
+    </a>{" "}
+    from the address on your account and we&rsquo;ll help you back in.
+  </>
+);
+
 export function TwoFactorStep({
   challenge,
   onSignedIn,
   onRestart,
+  lostHelp = MEMBER_LOST_HELP,
 }: {
   challenge: TwoFactorChallenge;
   onSignedIn: (user: UserProfile) => void;
   /** Back to the email and password, with a reason when there is one */
   onRestart: (reason?: string) => void;
+  /** What to do with neither the app nor a recovery code; members email support by default */
+  lostHelp?: ReactNode;
 }) {
   const [recovery, setRecovery] = useState(false);
   const [code, setCode] = useState("");
@@ -173,6 +192,7 @@ export function TwoFactorStep({
           {recovery ? "Use the authenticator app instead" : "Use a recovery code instead"}
         </button>
       </div>
+      <p className="text-xs leading-relaxed text-muted-foreground">{lostHelp}</p>
     </div>
   );
 }

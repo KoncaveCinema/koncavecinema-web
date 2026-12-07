@@ -480,9 +480,14 @@ function PassDetail({ detail }: { detail: TicketDetail }) {
           <p className="flex gap-2.5 px-1 text-xs leading-relaxed text-white/45">
             <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
             <span>
-              Need help with this pass? Email {SUPPORT_EMAIL} with{" "}
-              <span className="font-mono text-white/70">{detail.seatIdentifier}</span>. We never ask
-              for your password.
+              Need help with this pass?{" "}
+              <Link
+                href={`/support/new?pass=${encodeURIComponent(detail.id)}`}
+                className="font-semibold text-white/80 underline underline-offset-4 hover:text-foreground"
+              >
+                Ask support
+              </Link>{" "}
+              and we&rsquo;ll reply here and by email. We never ask for your password.
             </span>
           </p>
         </aside>

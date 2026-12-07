@@ -96,6 +96,7 @@ export function StaffSignInForm() {
           codeStep.back();
           setFailure(reason ?? null);
         }}
+        lostHelp="Lost your authenticator and your recovery codes? Ask a super admin to reset your two-factor sign-in."
       />
     );
   }
