@@ -7,6 +7,7 @@ import {
   CreditCard,
   Landmark,
   LayoutGrid,
+  LifeBuoy,
   ReceiptText,
   ScrollText,
   ShieldCheck,
@@ -26,6 +27,7 @@ import { isStaff } from "@/features/auth/roles";
 import { useSession } from "@/features/auth/session";
 
 import { useOverview } from "@/api/admin/money-api";
+import { useSupportQueue } from "@/api/support/support-api";
 import { useStaffSignedIn } from "./require-staff";
 
 /* The admin console's navigation, for the shared console shell. */
@@ -41,6 +43,7 @@ const sales: NavItem = { href: "/admin/sales", label: "Sales", icon: BadgePercen
 const refunds: NavItem = { href: "/admin/refunds", label: "Refunds", icon: Undo2 };
 const payments: NavItem = { href: "/admin/payments", label: "Payments", icon: CreditCard };
 const members: NavItem = { href: "/admin/members", label: "Members", icon: Users };
+const support: NavItem = { href: "/admin/support", label: "Requests", icon: LifeBuoy };
 const staff: NavItem = {
   href: "/admin/staff",
   label: "Staff",
@@ -69,12 +72,15 @@ const turnover: NavItem = {
 /** Every section, with the refunds still waiting beside Refunds. A member account sees none. */
 function useSections(): NavSection[] {
   const { status, user } = useSession();
-  const waiting = useOverview(useStaffSignedIn()).data?.refundsWaiting.count;
+  const signedIn = useStaffSignedIn();
+  const waiting = useOverview(signedIn).data?.refundsWaiting.count;
+  // Active requests, beside Requests; one row asked for, only the total read
+  const active = useSupportQueue({ status: "active", pageSize: 1 }, signedIn).data?.meta.total;
   if (status === "signed-in" && !isStaff(user?.role)) return [];
   return [
     { title: "Catalogue", items: [overview, films, showtimes, featured] },
     { title: "Money", items: [sales, { ...refunds, badge: waiting }, payments] },
-    { title: "Support", items: [members] },
+    { title: "Support", items: [{ ...support, badge: active }, members] },
     { title: "Super admin", items: [staff, audit, finance, turnover] },
   ];
 }
@@ -95,6 +101,7 @@ export function AdminTabs() {
       area={AREA}
       tabs={[overview, films, showtimes, members]}
       more={[
+        { title: "Support", items: [support] },
         { title: "Money", items: [sales, refunds, payments] },
         { title: "Super admin", items: [staff, audit, finance, turnover] },
       ]}
