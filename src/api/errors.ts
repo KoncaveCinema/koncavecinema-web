@@ -20,6 +20,7 @@ export const ErrorCode = {
   SERVICE_UNAVAILABLE: "SERVICE_UNAVAILABLE",
 
   EMAIL_ALREADY_REGISTERED: "EMAIL_ALREADY_REGISTERED",
+  AGE_CONFIRMATION_REQUIRED: "AGE_CONFIRMATION_REQUIRED", // 400, details.minimumAge
   INVALID_CREDENTIALS: "INVALID_CREDENTIALS",
   LOGIN_TEMPORARILY_LOCKED: "LOGIN_TEMPORARILY_LOCKED", // 429, details.retryAfterSeconds
   REFRESH_TOKEN_MISSING: "REFRESH_TOKEN_MISSING",
@@ -93,7 +94,8 @@ export const ErrorCode = {
   VIDEO_PROVIDER_UNAVAILABLE: "VIDEO_PROVIDER_UNAVAILABLE", // 503
   MOVIE_HAS_ACTIVE_SALES: "MOVIE_HAS_ACTIVE_SALES", // 409, details.paidPasses
   MOVIE_ALREADY_PUBLISHED: "MOVIE_ALREADY_PUBLISHED", // 409
-  // Publishing refusals, each 400, checked in this order (announcing needs the last two only)
+  // Publishing refusals, each 400. The API asks only for the trailer and posters today; the
+  // certificate and master refusals are kept in case it brings them back.
   MOVIE_NOT_CERTIFIED: "MOVIE_NOT_CERTIFIED",
   MOVIE_MISSING_MASTER_ASSET: "MOVIE_MISSING_MASTER_ASSET",
   MOVIE_MISSING_TRAILER: "MOVIE_MISSING_TRAILER",

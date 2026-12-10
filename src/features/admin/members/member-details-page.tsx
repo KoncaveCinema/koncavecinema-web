@@ -60,6 +60,13 @@ function Profile({ member }: { member: AdminMember }) {
     },
     { label: "Phone number", value: "Never stored in readable form" },
     { label: "Terms accepted", value: member.termsVersion ?? "Not yet" },
+    {
+      label: "Age confirmed",
+      value:
+        typeof member.ageConfirmedMinimum === "number"
+          ? `${member.ageConfirmedMinimum} or older, at sign-up`
+          : "Not asked (joined before the age check)",
+    },
     { label: "Joined", value: formatLagosDate(member.createdAt) },
     {
       label: "Last sign-in",

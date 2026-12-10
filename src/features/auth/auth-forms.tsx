@@ -5,7 +5,7 @@ import { ArrowRight, Check, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch, type Control } from "react-hook-form";
 
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -194,7 +194,64 @@ export function SignInForm() {
   );
 }
 
-export function RegisterForm() {
+/** The API's refusal of a sign-up, in words */
+export function registerFailure(error: unknown): string {
+  const apiError = toApiError(error);
+  if (apiError.is(ErrorCode.EMAIL_ALREADY_REGISTERED)) {
+    return "An account already uses that email. Sign in instead.";
+  }
+  if (apiError.is(ErrorCode.AGE_CONFIRMATION_REQUIRED)) {
+    // The minimum was raised since the page loaded
+    const age = apiError.details?.minimumAge;
+    return typeof age === "number"
+      ? `You must be ${age} or older to create an account.`
+      : "You must be old enough to create an account. Reload the page and try again.";
+  }
+  if (apiError.is(ErrorCode.VALIDATION_FAILED)) return apiError.messages.join(" ");
+  return "We couldn't create your account just now. Please try again.";
+}
+
+/** A required tick box, with its label beside it */
+function ConsentBox({
+  control,
+  name,
+  invalid,
+  children,
+}: {
+  control: Control<RegisterValues>;
+  name: "acceptTerms" | "confirmAge";
+  invalid: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/2 p-4 text-sm text-muted-foreground transition-colors has-data-[state=checked]:border-white/25">
+      <Controller
+        control={control}
+        name={name}
+        render={({ field: box }) => (
+          <Checkbox
+            id={name}
+            ref={box.ref}
+            checked={box.value === true}
+            onCheckedChange={(checked) => box.onChange(checked === true)}
+            onBlur={box.onBlur}
+            aria-invalid={invalid ? true : undefined}
+            className="mt-0.5"
+          />
+        )}
+      />
+      <label htmlFor={name} className="cursor-pointer">
+        {children}
+      </label>
+    </div>
+  );
+}
+
+/**
+ * `minimumAge` comes from the API (the super admin can change it); null while the API can't be
+ * read, when sign-up couldn't go through anyway.
+ */
+export function RegisterForm({ minimumAge }: { minimumAge: number | null }) {
   const router = useRouter();
   const next = useSearchParams().get("next");
   const [failure, setFailure] = useState<string | null>(null);
@@ -212,21 +269,20 @@ export function RegisterForm() {
   });
 
   const onSubmit = async (values: RegisterValues) => {
+    if (minimumAge === null) return;
     setFailure(null);
     try {
-      await register(values.email, values.password, TERMS_VERSION);
+      await register({
+        email: values.email,
+        password: values.password,
+        acceptedTermsVersion: TERMS_VERSION,
+        confirmedMinimumAge: minimumAge,
+      });
       toast.success("Account created. We've emailed you a code");
       // The account exists; confirming the address with the emailed code signs them in
       router.replace(verifyEmailHref(values.email, next));
     } catch (error) {
-      const apiError = toApiError(error);
-      setFailure(
-        apiError.is(ErrorCode.EMAIL_ALREADY_REGISTERED)
-          ? "An account already uses that email. Sign in instead."
-          : apiError.is(ErrorCode.VALIDATION_FAILED)
-            ? apiError.messages.join(" ")
-            : "We couldn't create your account just now. Please try again.",
-      );
+      setFailure(registerFailure(error));
     }
   };
 
@@ -263,37 +319,44 @@ export function RegisterForm() {
           </div>
           <PasswordChecklist id="password-rules" password={password} />
         </div>
-        <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/2 p-4 text-sm text-muted-foreground transition-colors has-data-[state=checked]:border-white/25">
-          <Controller
-            control={control}
-            name="acceptTerms"
-            render={({ field: terms }) => (
-              <Checkbox
-                id="acceptTerms"
-                ref={terms.ref}
-                checked={terms.value === true}
-                onCheckedChange={(checked) => terms.onChange(checked === true)}
-                onBlur={terms.onBlur}
-                aria-invalid={errors.acceptTerms ? true : undefined}
-                className="mt-0.5"
-              />
-            )}
-          />
-          <label htmlFor="acceptTerms" className="cursor-pointer">
+        <div>
+          <ConsentBox control={control} name="acceptTerms" invalid={Boolean(errors.acceptTerms)}>
             I agree to the{" "}
             <Link href="/terms" className="text-foreground underline">
-              Terms of use
+              Terms of service
             </Link>{" "}
-            and have read the{" "}
+            and{" "}
+            <Link href="/refunds" className="text-foreground underline">
+              Refund policy
+            </Link>
+            , and have read the{" "}
             <Link href="/privacy" className="text-foreground underline">
               Privacy policy
             </Link>
             .
-          </label>
+          </ConsentBox>
+          <FieldError message={errors.acceptTerms?.message} />
         </div>
-        <FieldError message={errors.acceptTerms?.message} />
+        {minimumAge !== null && (
+          <div>
+            <ConsentBox control={control} name="confirmAge" invalid={Boolean(errors.confirmAge)}>
+              I confirm I am {minimumAge} or older.
+            </ConsentBox>
+            <FieldError message={errors.confirmAge?.message} />
+          </div>
+        )}
+        {minimumAge === null && (
+          <FormAlert>
+            Sign-up isn&rsquo;t available just now. Reload the page in a minute to try again.
+          </FormAlert>
+        )}
         {failure && <FormAlert>{failure}</FormAlert>}
-        <Button type="submit" size="xl" disabled={!isValid || isSubmitting} className="w-full">
+        <Button
+          type="submit"
+          size="xl"
+          disabled={!isValid || isSubmitting || minimumAge === null}
+          className="w-full"
+        >
           {isSubmitting ? "Creating your account…" : "Create account"}
           {!isSubmitting && <ArrowRight data-icon="inline-end" />}
         </Button>
