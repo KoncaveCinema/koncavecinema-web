@@ -26,6 +26,14 @@ function duration(seconds: number | null) {
   return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
 }
 
+/**
+ * A published film can take its first master (it may go on sale before the film arrives), but
+ * then keeps it: its screenings were timed by it.
+ */
+export function masterLocked(film: Pick<AdminFilm, "status" | "readiness">): boolean {
+  return film.status === "PUBLISHED" && film.readiness.masterAttached;
+}
+
 /** The API's refusal of an upload, an attach or a delete, in words; `fallback` otherwise */
 function mediaRefusal(error: unknown, fallback: string): string {
   const apiError = toApiError(error);
@@ -69,8 +77,7 @@ function VideoSlot({ film, kind }: { film: AdminFilm; kind: VideoKind }) {
   const [problem, setProblem] = useState<string | null>(null);
   const progress = useVideoProgress(sending ? null : videoId, useStaffSignedIn());
 
-  // A published film keeps the master its screenings were timed by
-  const locked = kind === "MASTER" && film.status === "PUBLISHED";
+  const locked = kind === "MASTER" && masterLocked(film);
   const attached = film.videos.find((video) => video.kind === kind && video.isAttached);
   // The newest ready upload not yet attached: the one to offer
   const ready =
@@ -245,9 +252,9 @@ function VideoSlot({ film, kind }: { film: AdminFilm; kind: VideoKind }) {
           <Upload data-icon="inline-start" />
           {attached ? `Upload a new ${noun}` : `Upload the ${noun}`}
         </Button>
-        {locked && !attached && (
+        {locked && (
           <p className="mt-2 text-xs text-white/50">
-            Published films keep the master they launched with.
+            Published films keep their master once it&rsquo;s attached.
           </p>
         )}
       </div>

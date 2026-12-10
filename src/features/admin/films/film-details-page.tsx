@@ -73,55 +73,59 @@ const SECTIONS = [
 ];
 
 /**
- * What the API checks, in two steps: announcing (coming soon) needs the trailer and both posters;
- * publishing needs those and the certificate and master. The buttons follow the API's own
- * canAnnounce and canPublish; these only say what is missing.
+ * What the API checks: announcing (coming soon) and publishing both need only the trailer and
+ * both posters. The master can follow (screenings can't play until it's attached) and the
+ * certificate is kept on record. The buttons follow the API's own canAnnounce and canPublish;
+ * these only say what is missing.
  */
 export function readinessGroups(film: Pick<AdminFilm, "readiness">) {
   const { readiness } = film;
   return [
     {
-      title: "To announce",
-      hint: "Coming soon: a public page and trailer, no screenings yet.",
+      title: "To announce or publish",
+      hint: "Coming soon shows its page and trailer; published puts screenings on sale.",
       items: [
         { done: readiness.trailer, label: "Trailer attached", href: "#media" },
         { done: readiness.posters, label: "Landscape and portrait posters", href: "#posters" },
       ],
     },
     {
-      title: "Also to publish",
-      hint: "On sale: screenings can be added and booked.",
-      items: [
-        { done: readiness.certified, label: "NFVCB certificate", href: "#certificate" },
-        { done: readiness.masterAttached, label: "Master video attached", href: "#media" },
-      ],
+      title: "Before screenings can play",
+      hint: "On sale without it, screenings show “The film will be available soon” until it's attached.",
+      items: [{ done: readiness.masterAttached, label: "Master video attached", href: "#media" }],
+    },
+    {
+      title: "Optional",
+      hint: "Kept on record; publishing doesn't wait for it.",
+      items: [{ done: readiness.certified, label: "NFVCB certificate", href: "#certificate" }],
     },
   ];
 }
 
 /** Where the film stands, in one line under the checklist's title */
 export function readinessSummary(film: Pick<AdminFilm, "status" | "readiness">): string {
-  const left = (index: number) =>
-    readinessGroups(film)
-      .slice(0, index + 1)
-      .flatMap((group) => group.items)
-      .filter((item) => !item.done).length;
-  const things = (count: number) => `${count} ${count === 1 ? "thing" : "things"}`;
-  if (film.status === "PUBLISHED") return "Published and on sale.";
-  if (film.readiness.canPublish) {
+  const { readiness } = film;
+  const left = [readiness.trailer, readiness.posters].filter((done) => !done).length;
+  const things = `${left} ${left === 1 ? "thing" : "things"}`;
+  if (film.status === "PUBLISHED") {
+    return readiness.masterAttached
+      ? "Published and on sale."
+      : "Published and on sale. Attach the master so screenings can play.";
+  }
+  if (readiness.canPublish) {
     return film.status === "COMING_SOON"
       ? "Announced, and everything's in place to publish."
       : "Everything's in place. Announce it or publish it when you're ready.";
   }
   if (film.status === "COMING_SOON")
-    return `Announced as coming soon. ${things(left(1))} to do before publishing.`;
-  if (film.readiness.canAnnounce) return `Ready to announce. ${things(left(1))} more to publish.`;
-  return `${things(left(0))} to do before announcing.`;
+    return `Announced as coming soon. ${things} to do before publishing.`;
+  return `${things} to do before announcing or publishing.`;
 }
 
 /** The API's refusal of an announce or a publish, in words */
 function releaseRefusal(code: string | undefined, action: "announced" | "published") {
   switch (code) {
+    // Neither is asked for today; kept so the words still read if the API brings them back
     case ErrorCode.MOVIE_NOT_CERTIFIED:
       return "Add the NFVCB certificate first.";
     case ErrorCode.MOVIE_MISSING_MASTER_ASSET:
@@ -268,7 +272,7 @@ function Certificate({ film }: { film: AdminFilm }) {
     <Panel
       id="certificate"
       title="NFVCB certificate"
-      description="Nigerian law requires a classification certificate before a film is exhibited."
+      description="The film's classification certificate, kept on record. Publishing doesn't wait for it."
     >
       <form
         noValidate
@@ -505,7 +509,7 @@ function FilmDetail({ data }: { data: AdminFilm }) {
             {data.status !== "PUBLISHED" && (
               <Button
                 disabled={!canPublish}
-                title={canPublish ? undefined : "Finish the readiness checklist first"}
+                title={canPublish ? undefined : "Attach the trailer and both posters first"}
                 onClick={() => setConfirm("publish")}
               >
                 <Rocket data-icon="inline-start" />
@@ -573,6 +577,9 @@ function FilmDetail({ data }: { data: AdminFilm }) {
         title={`Publish ${data.title}?`}
         consequences={[
           "It goes on sale: you can add screenings and members can book them.",
+          ...(data.readiness.masterAttached
+            ? []
+            : ["Screenings can be sold, but they won't play until the master is attached."]),
           "Once a pass is paid, the producer's share is fixed.",
           "While paid passes exist for screenings still to come, it can't be taken down.",
         ]}

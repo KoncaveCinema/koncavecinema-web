@@ -53,8 +53,8 @@ const COLUMNS: Column<AdminFilmListItem>[] = [
           <Check aria-hidden="true" className="size-4" /> Certified
         </span>
       ) : (
-        <span className="inline-flex items-center gap-1.5 text-gold">
-          <Minus aria-hidden="true" className="size-4" /> Missing
+        <span className="inline-flex items-center gap-1.5 text-white/45">
+          <Minus aria-hidden="true" className="size-4" /> Not on record
         </span>
       ),
   },

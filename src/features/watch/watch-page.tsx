@@ -13,7 +13,6 @@ import {
   RotateCw,
   SearchX,
   TicketX,
-  Wrench,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -348,13 +347,14 @@ function WatchRoom({ params }: { params: Promise<{ ticketId: string }> }) {
       case ErrorCode.STREAM_NOT_READY:
         return (
           <RoomMessage
-            icon={Wrench}
+            icon={Hourglass}
             tone="attention"
-            title="The film isn't ready yet. We're on it"
+            title="The film will be available soon"
             actions={<Button onClick={retry}>Try again</Button>}
           >
             <p>
-              Give us a moment. If it doesn&rsquo;t open soon, email{" "}
+              It hasn&rsquo;t arrived yet. Your pass is safe; come back closer to the time, or
+              we&rsquo;ll be in touch. Questions? Email{" "}
               <a href={`mailto:${SUPPORT_EMAIL}`} className="underline underline-offset-4">
                 {SUPPORT_EMAIL}
               </a>{" "}
