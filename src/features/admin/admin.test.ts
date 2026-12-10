@@ -11,6 +11,7 @@ import { auditActionLabel, auditSummary } from "./audit/actions";
 import { refusal, showtimeChanges } from "./showtimes/showtime-dialog";
 import { hiddenText, moveInLineup } from "./featured/featured";
 import { readinessGroups, readinessSummary } from "./films/film-details-page";
+import { masterLocked } from "./films/media-panel";
 import { filmSchema, posterProblem } from "./films/schemas";
 import { shareRefusal } from "./films/film-form";
 import { presetRange, rangeProblem, salesCsv } from "./money/sales";
@@ -110,32 +111,50 @@ describe("a film's readiness", () => {
     canPublish: false,
   };
 
-  it("asks for the trailer and posters to announce, then the certificate and master to publish", () => {
-    const [announce, publish] = readinessGroups({ readiness: ready });
-    expect(announce?.items.map((item) => item.label)).toEqual([
+  it("asks for the trailer and posters to publish; the master to play; the certificate optionally", () => {
+    const [publish, play, optional] = readinessGroups({ readiness: ready });
+    expect(publish?.items.map((item) => item.label)).toEqual([
       "Trailer attached",
       "Landscape and portrait posters",
     ]);
-    expect(publish?.items.map((item) => item.label)).toEqual([
-      "NFVCB certificate",
-      "Master video attached",
-    ]);
+    expect(play?.items.map((item) => item.label)).toEqual(["Master video attached"]);
+    expect(optional?.title).toBe("Optional");
+    expect(optional?.items.map((item) => item.label)).toEqual(["NFVCB certificate"]);
   });
 
   it("says where the film stands, from the API's own rules", () => {
     expect(readinessSummary({ status: "DRAFT", readiness: ready })).toBe(
-      "2 things to do before announcing.",
+      "2 things to do before announcing or publishing.",
     );
-    const announceable = { ...ready, trailer: true, posters: true, canAnnounce: true };
-    expect(readinessSummary({ status: "DRAFT", readiness: announceable })).toBe(
-      "Ready to announce. 2 things more to publish.",
+    expect(readinessSummary({ status: "DRAFT", readiness: { ...ready, trailer: true } })).toBe(
+      "1 thing to do before announcing or publishing.",
+    );
+    const artwork = {
+      ...ready,
+      trailer: true,
+      posters: true,
+      canAnnounce: true,
+      canPublish: true,
+    };
+    expect(readinessSummary({ status: "DRAFT", readiness: artwork })).toBe(
+      "Everything's in place. Announce it or publish it when you're ready.",
+    );
+    expect(readinessSummary({ status: "PUBLISHED", readiness: artwork })).toBe(
+      "Published and on sale. Attach the master so screenings can play.",
     );
     expect(
-      readinessSummary({ status: "COMING_SOON", readiness: { ...announceable, certified: true } }),
-    ).toBe("Announced as coming soon. 1 thing to do before publishing.");
-    expect(readinessSummary({ status: "PUBLISHED", readiness: ready })).toBe(
-      "Published and on sale.",
+      readinessSummary({ status: "PUBLISHED", readiness: { ...artwork, masterAttached: true } }),
+    ).toBe("Published and on sale.");
+  });
+
+  it("lets a published film take its first master, then keeps it", () => {
+    expect(masterLocked({ status: "DRAFT", readiness: { ...ready, masterAttached: true } })).toBe(
+      false,
     );
+    expect(masterLocked({ status: "PUBLISHED", readiness: ready })).toBe(false);
+    expect(
+      masterLocked({ status: "PUBLISHED", readiness: { ...ready, masterAttached: true } }),
+    ).toBe(true);
   });
 });
 

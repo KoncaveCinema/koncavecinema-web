@@ -7,7 +7,8 @@ import { httpServer } from "../http-server";
 
 /*
  * Where members send complaints and data protection requests (koncavecinema-api
- * src/compliance), set by the super admin in the compliance register. Public and cached for every
+ * src/compliance), set by the super admin in the compliance register, and the minimum age to sign
+ * up, from the member settings. Public and cached for every
  * visitor (see cached-read.ts), so a change shows within about a minute.
  */
 
@@ -18,6 +19,8 @@ export const legalContactsSchema = z.object({
   dataProtectionOfficer: z
     .object({ name: z.string().nullable(), email: z.string().nullable() })
     .nullable(),
+  /** The age a new member confirms being at least (sent back as confirmedMinimumAge) */
+  minimumAge: z.number().int(),
 });
 export type LegalContacts = z.infer<typeof legalContactsSchema>;
 

@@ -20,6 +20,7 @@ const salesWindowSchema = z.object({
 export type AdminSalesWindow = z.infer<typeof salesWindowSchema>;
 
 export const publishRequirementSchema = z.enum([
+  // No longer asked for; still accepted in case the API brings the rule back
   "certificate",
   "master video",
   "trailer",
@@ -42,7 +43,7 @@ export const adminOverviewSchema = z.object({
   refundsWaiting: z.object({ count: z.number(), amount: z.number() }),
   /** Uploads still UPLOADING or PROCESSING at Mux */
   videosProcessing: z.number(),
-  /** Unreleased films missing anything publishing needs, newest first, at most 20 */
+  /** Films missing what going on sale (trailer, posters) or playing (master) needs, newest first, at most 20 */
   filmsNeedingAttention: z.array(
     z.object({ id: z.string(), title: z.string(), missing: z.array(publishRequirementSchema) }),
   ),

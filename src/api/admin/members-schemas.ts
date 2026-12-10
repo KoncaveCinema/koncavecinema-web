@@ -64,6 +64,8 @@ export const adminMemberSchema = z.object({
   role: userRoleSchema,
   isPhoneVerified: z.boolean(),
   termsVersion: z.string().nullable(),
+  /** The age the member confirmed being at least at sign-up; null for accounts from before */
+  ageConfirmedMinimum: z.number().nullable().optional(),
   createdAt: z.iso.datetime(),
   lastSignInAt: z.iso.datetime().nullable(),
   /** Whether the member signs in with a two-factor code (dev 78c1217) */

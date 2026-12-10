@@ -205,13 +205,13 @@ export function OverviewPage() {
             <Panel
               flush
               title="Needs attention"
-              description="Drafts that can't be published until these are in place."
+              description="Films missing something they need to go on sale or to play."
             >
               {data.filmsNeedingAttention.length === 0 ? (
                 <EmptyState
                   icon={CheckCircle2}
-                  title="Every unreleased film has what publishing needs"
-                  hint="A draft or coming-soon film missing its certificate, master, trailer or posters shows up here."
+                  title="Every film has what it needs"
+                  hint="A film missing its trailer or posters (to go on sale) or its master (to play) shows up here."
                 />
               ) : (
                 <ul className="divide-y divide-white/8">

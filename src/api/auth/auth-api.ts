@@ -89,18 +89,16 @@ export async function signInWithCode(challengeToken: string, code: string): Prom
 
 /**
  * POST /auth/register creates the account only (no session): the address is confirmed next,
- * with the 6-digit code the API has just emailed, and that signs the member in
+ * with the 6-digit code the API has just emailed, and that signs the member in.
+ * `confirmedMinimumAge` is the age the person ticked being at least.
  */
-export async function register(
-  email: string,
-  password: string,
-  acceptedTermsVersion: string,
-): Promise<void> {
-  await http({
-    url: "/auth/register",
-    method: "POST",
-    data: { email, password, acceptedTermsVersion },
-  });
+export async function register(input: {
+  email: string;
+  password: string;
+  acceptedTermsVersion: string;
+  confirmedMinimumAge: number;
+}): Promise<void> {
+  await http({ url: "/auth/register", method: "POST", data: input });
 }
 
 /** POST /auth/verify-email: confirms the address and signs in (or asks for a two-factor code) */

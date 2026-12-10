@@ -33,6 +33,7 @@ export const registerSchema = z.object({
   email: emailSchema,
   password: newPasswordSchema,
   acceptTerms: z.literal(true, { error: "Please accept the terms to continue" }),
+  confirmAge: z.literal(true, { error: "Please confirm your age to continue" }),
 });
 
 export const forgotPasswordSchema = z.object({ email: emailSchema });

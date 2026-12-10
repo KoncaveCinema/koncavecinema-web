@@ -137,11 +137,19 @@ describe("admin schemas", () => {
         {
           id: "e1849182-ed6a-4c35-a7d1-fce6802f1766",
           title: "Rain Season in Calabar",
-          missing: ["certificate", "master video", "trailer", "posters"],
+          missing: ["master video", "trailer", "posters"],
         },
       ],
     };
     expect(adminOverviewSchema.parse(overview).refundsWaiting.count).toBe(2);
+    // The certificate is no longer asked for, but an older reply naming it still parses
+    const older = {
+      ...overview,
+      filmsNeedingAttention: [{ id: "f1", title: "Sade", missing: ["certificate"] }],
+    };
+    expect(adminOverviewSchema.parse(older).filmsNeedingAttention[0]?.missing).toEqual([
+      "certificate",
+    ]);
   });
 
   it("accept a showtime row, owed and failed refunds, a member and a staff account", () => {
