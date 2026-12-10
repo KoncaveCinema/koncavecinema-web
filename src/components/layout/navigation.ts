@@ -27,7 +27,7 @@ export const FOOTER_NAV = [
   {
     title: "Legal",
     links: [
-      { href: "/terms", label: "Terms of use" },
+      { href: "/terms", label: "Terms of service" },
       { href: "/privacy", label: "Privacy policy (NDPA)" },
       { href: "/cookies", label: "Cookie policy" },
       { href: "/refunds", label: "Refund policy" },

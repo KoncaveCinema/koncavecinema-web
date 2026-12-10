@@ -7,6 +7,11 @@ import { SUPPORT_EMAIL } from "@/features/support/content";
  * static and follow a change within about a minute.
  */
 
+/** The minimum age to sign up (members.minimumAge), or null while the API is away */
+export async function minimumAge(): Promise<number | null> {
+  return (await readLegalContacts())?.minimumAge ?? null;
+}
+
 /** The complaints address: the support address until one is set, or while the API is away */
 export async function complaintsEmail(): Promise<string> {
   return (await readLegalContacts())?.complaintsEmail ?? SUPPORT_EMAIL;
@@ -22,22 +27,31 @@ export async function ComplaintsEmail({ className }: { className?: string }) {
   );
 }
 
-/** The named data protection officer for the privacy policy; nothing until one is named */
-export async function DataProtectionOfficer() {
-  const officer = (await readLegalContacts())?.dataProtectionOfficer;
-  if (!officer) return null;
+/**
+ * Who answers about personal data: the named officer, or the complaints address until one is
+ * named (an officer's name is shown only with their email).
+ */
+export async function privacyContact(): Promise<{ name: string | null; email: string }> {
+  const contacts = await readLegalContacts();
+  const officer = contacts?.dataProtectionOfficer;
+  if (officer?.email) return { name: officer.name, email: officer.email };
+  return { name: null, email: contacts?.complaintsEmail ?? SUPPORT_EMAIL };
+}
+
+/** "our data protection officer, Ada Obi, at dpo@…", or "us at complaints@…" until one is named */
+export async function PrivacyContact() {
+  const { name, email } = await privacyContact();
+  const link = <a href={`mailto:${email}`}>{email}</a>;
+  if (!name) return <>us at {link}</>;
   return (
-    <div className="not-prose my-6 rounded-2xl border border-white/10 bg-surface-1/60 p-6">
-      <p className="text-sm font-semibold text-foreground">Data Protection Officer</p>
-      {officer.name && <p className="mt-2 text-sm text-muted-foreground">{officer.name}</p>}
-      {officer.email && (
-        <a
-          href={`mailto:${officer.email}`}
-          className="mt-4 inline-block text-xs font-semibold text-brand hover:underline"
-        >
-          {officer.email}
-        </a>
-      )}
-    </div>
+    <>
+      our data protection officer, {name}, at {link}
+    </>
   );
+}
+
+/** The privacy address alone, as a mailto link */
+export async function PrivacyEmail() {
+  const { email } = await privacyContact();
+  return <a href={`mailto:${email}`}>{email}</a>;
 }
