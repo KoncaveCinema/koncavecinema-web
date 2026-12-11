@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 import { Logo } from "@/components/brand/logo";
-import { Button } from "@/components/ui/button";
+
+import { AccountMenu } from "@/features/auth/account-menu";
 
 import { HeaderScrollState, MobileNav } from "./header-client";
 import { PRIMARY_NAV } from "./navigation";
@@ -25,7 +26,7 @@ export function Header() {
             aria-hidden="true"
             className="absolute -inset-4 rounded-full bg-crimson/0 blur-xl transition-colors duration-500 group-hover:bg-crimson/45"
           />
-          <Logo className="relative" />
+          <Logo className="relative" priority />
         </Link>
 
         <nav aria-label="Main" className="hidden lg:block">
@@ -44,11 +45,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2 justify-self-end">
-          <Button asChild className="hidden sm:inline-flex">
-            <Link href="/sign-in" prefetch={false}>
-              Sign in
-            </Link>
-          </Button>
+          <AccountMenu variant="header" />
           <MobileNav />
         </div>
       </div>

@@ -3,35 +3,37 @@
  * the server and the client.
  */
 
+import type { AgeRating } from "@/types/domain";
+
 /* Money */
 
 const formatters = new Map<string, Intl.NumberFormat>();
 
 /**
- * Formats a price for display: `₦5,000`, `$12`. Whole units only; the API's amounts for
- * tickets are whole naira. Amounts arrive as numbers or numeric strings (Prisma decimals).
+ * Formats an amount exactly as the API gives it: `₦5,000`, `₦5,177.67`. The payment processing
+ * fee adds kobo, and the price shown must match what Paystack charges, so it is never rounded.
+ * Amounts arrive as numbers or numeric strings (Prisma decimals).
  */
 export function formatMoney(amount: number | string, currency = "NGN"): string {
-  let formatter = formatters.get(currency);
+  const value = typeof amount === "string" ? Number(amount) : amount;
+  // Whole naira, or exactly two decimals: never "₦1,234.5"
+  const digits = Number.isInteger(value) ? 0 : 2;
+  const key = `${currency}:${digits}`;
+  let formatter = formatters.get(key);
   if (!formatter) {
     formatter = new Intl.NumberFormat("en-NG", {
       style: "currency",
       currency,
       currencyDisplay: "narrowSymbol",
-      maximumFractionDigits: 0,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
     });
-    formatters.set(currency, formatter);
+    formatters.set(key, formatter);
   }
-  return formatter.format(typeof amount === "string" ? Number(amount) : amount);
+  return formatter.format(value);
 }
 
 /* NFVCB ratings */
-
-/**
- * National Film and Video Censors Board classifications (NFVCB Act No. 85), as stored by the
- * API. Nigerian releases never carry US ratings such as PG-13.
- */
-export type AgeRating = "G" | "PG" | "TWELVE_PLUS" | "FIFTEEN_PLUS" | "EIGHTEEN_PLUS";
 
 const RATINGS: Record<AgeRating, { label: string; description: string }> = {
   G: { label: "G", description: "General exhibition" },
@@ -62,13 +64,32 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * A date formatter, made once per locale and options and then reused. Making one is slow, and the
+ * time labels on a page format again every second
+ */
+export function dateFormat(
+  locale: string,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let formatter = dateFormats.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, options);
+    dateFormats.set(key, formatter);
+  }
+  return formatter;
+}
+
 function zone(timeZone: string | undefined): string | undefined {
   return timeZone ?? HOME_TIME_ZONE;
 }
 
 /** "8:00 PM" */
 export function formatClock(iso: string, timeZone?: string): string {
-  return new Intl.DateTimeFormat("en-NG", {
+  return dateFormat("en-NG", {
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
@@ -78,7 +99,7 @@ export function formatClock(iso: string, timeZone?: string): string {
 
 /** "Sat 25 Oct" */
 export function formatDay(iso: string, timeZone?: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
+  return dateFormat("en-GB", {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -88,7 +109,7 @@ export function formatDay(iso: string, timeZone?: string): string {
 
 /** "Oct 28" for premiere ribbons */
 export function formatShortDate(iso: string, timeZone?: string): string {
-  return new Intl.DateTimeFormat("en-US", {
+  return dateFormat("en-US", {
     month: "short",
     day: "numeric",
     timeZone: zone(timeZone),
@@ -97,8 +118,9 @@ export function formatShortDate(iso: string, timeZone?: string): string {
     .toUpperCase();
 }
 
-function dayKey(time: number, timeZone?: string): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: zone(timeZone) }).format(new Date(time));
+/** "2026-10-28": the calendar day of a moment in a timezone, for grouping by day */
+export function dayKey(time: number, timeZone?: string): string {
+  return dateFormat("en-CA", { timeZone: zone(timeZone) }).format(new Date(time));
 }
 
 /**
@@ -144,6 +166,76 @@ export function formatElapsed(ms: number): string {
   const minutes = Math.max(0, Math.floor(ms / MINUTE));
   if (minutes < 60) return `${minutes}m`;
   return `${Math.floor(minutes / 60)}h ${pad(minutes % 60)}m`;
+}
+
+/* Console times: staff and support work from anywhere, so the console always shows Lagos time
+   and names it. Lagos is UTC+1 all year (no daylight saving), so the WAT label is always right. */
+
+/**
+ * "Fri 7 Nov, 7:00 pm WAT", with the year: "Fri 7 Nov 2026, 7:00 pm WAT", or with an end on
+ * the same day: "Fri 7 Nov, 7:00 pm to 9:00 pm WAT"
+ */
+export function formatLagosDateTime(
+  iso: string,
+  options: { year?: boolean; until?: string } = {},
+): string {
+  // Assembled from parts: en-GB adds a comma after the weekday only when the year is shown
+  const parts = dateFormat("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: HOME_TIME_ZONE,
+  }).formatToParts(new Date(iso));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? "";
+  const date = [part("weekday"), part("day"), part("month"), options.year ? part("year") : ""]
+    .filter(Boolean)
+    .join(" ");
+  const clock = dateFormat("en-GB", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: HOME_TIME_ZONE,
+  });
+  const time = clock.format(new Date(iso));
+  const end = options.until ? ` to ${clock.format(new Date(options.until))}` : "";
+  return `${date}, ${time}${end} WAT`;
+}
+
+/** "7 Nov 2026" */
+export function formatLagosDate(iso: string): string {
+  return dateFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: HOME_TIME_ZONE,
+  }).format(new Date(iso));
+}
+
+/** A moment as a date and a time input show it in Lagos: { date: "2026-11-07", time: "19:00" } */
+export function lagosInputs(iso: string): { date: string; time: string } {
+  const parts = dateFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: HOME_TIME_ZONE,
+  }).formatToParts(new Date(iso));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? "";
+  return {
+    date: `${part("year")}-${part("month")}-${part("day")}`,
+    time: `${part("hour")}:${part("minute")}`,
+  };
+}
+
+/** A Lagos date and time, as typed by staff, as the ISO moment the API takes */
+export function fromLagosInputs(date: string, time: string): string {
+  // Lagos is UTC+1 all year
+  return new Date(`${date}T${time}:00+01:00`).toISOString();
 }
 
 /** "1h 58m" for runtimes */

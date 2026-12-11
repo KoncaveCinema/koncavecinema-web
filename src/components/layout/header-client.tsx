@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { accountLinks, useSignOut } from "@/features/auth/account-menu";
+import { useSession } from "@/features/auth/session";
 
 import { PRIMARY_NAV } from "./navigation";
 
@@ -34,6 +36,8 @@ export function HeaderScrollState() {
 /** The navigation drawer on small screens. */
 export function MobileNav() {
   const [open, setOpen] = useState(false);
+  const { status, user } = useSession();
+  const handleSignOut = useSignOut();
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -59,12 +63,41 @@ export function MobileNav() {
             </Link>
           ))}
         </nav>
-        <div className="mx-6 border-t border-white/8 pt-6">
-          <Button asChild size="lg" className="w-full">
-            <Link href="/sign-in" prefetch={false} onClick={() => setOpen(false)}>
-              Sign in
-            </Link>
-          </Button>
+        <div className="mx-6 space-y-3 border-t border-white/8 pt-6">
+          {status === "signed-in" && user ? (
+            <>
+              <nav aria-label="Account" className="-mx-3 -mt-3 flex flex-col">
+                {accountLinks(user.role).map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-white/80 transition-colors hover:bg-white/5 hover:text-foreground"
+                  >
+                    <item.icon className="size-4 text-white/50" />
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+              <Button
+                size="lg"
+                variant="ghost"
+                className="w-full"
+                onClick={() => {
+                  setOpen(false);
+                  void handleSignOut();
+                }}
+              >
+                Sign out
+              </Button>
+            </>
+          ) : (
+            <Button asChild size="lg" className="w-full">
+              <Link href="/login" prefetch={false} onClick={() => setOpen(false)}>
+                Sign in
+              </Link>
+            </Button>
+          )}
         </div>
       </SheetContent>
     </Sheet>

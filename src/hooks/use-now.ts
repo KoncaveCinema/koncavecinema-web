@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 
+import { serverOffset } from "@/api";
+
 /**
  * One clock for the whole page. Every countdown subscribes to the same one-second tick, so
  * twenty showtime cards cost one timer, and the tick stops while the tab is hidden.
@@ -66,8 +68,52 @@ export function useNow(): number | null {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
-/** The viewer's timezone once running in the browser; undefined (Lagos time) before that. */
+let viewerTimeZone: string | undefined;
+
+/**
+ * The viewer's timezone once running in the browser; undefined (Lagos time) before that. Read
+ * once, and it never re-renders anything after the page starts.
+ */
 export function useViewerTimeZone(): string | undefined {
-  const current = useNow();
-  return current === null ? undefined : Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return useClock((current) => {
+    if (current === null) return undefined;
+    viewerTimeZone ??= Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return viewerTimeZone;
+  });
+}
+
+/**
+ * Something worked out from the viewer's clock, re-rendering only when it changes: "Today,
+ * 8:00 PM" changes once a day, so it needn't render every second the way a countdown does.
+ * `read` gets null before the page is interactive; return a primitive.
+ */
+export function useClock<T>(read: (now: number | null) => T): T {
+  return useSyncExternalStore(
+    subscribe,
+    () => read(now),
+    () => read(null),
+  );
+}
+
+/**
+ * The time on the server's clock, ticking every second: holds, lobbies and screenings open by
+ * the API's time, so a phone with a wrong clock still shows the truth. Null before the page is
+ * interactive.
+ */
+export function useServerNow(): number | null {
+  const now = useNow();
+  return now === null ? null : now + serverOffset();
+}
+
+/**
+ * Something worked out from the server's clock, re-rendering only when it changes: a screening's
+ * phase moves a few times an evening, so the page around it needn't render every second the way
+ * a countdown does. `read` gets null before the page is interactive; return a primitive.
+ */
+export function useServerClock<T>(read: (serverNow: number | null) => T): T {
+  return useSyncExternalStore(
+    subscribe,
+    () => read(now === null ? null : now + serverOffset()),
+    () => read(null),
+  );
 }

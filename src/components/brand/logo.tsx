@@ -15,8 +15,9 @@ export function LogoMark({ className, monochrome = false }: MarkProps) {
       <Image
         src={monochrome ? "/koncave-icon-black.png" : "/koncave-icon.png"}
         alt=""
-        width={1254}
-        height={1254}
+        // The largest it's drawn (48 px), so the browser fetches a small copy, not the full 1254 px
+        width={48}
+        height={48}
         className={cn("size-full object-contain", className)}
       />
     </span>
@@ -35,24 +36,27 @@ export function LogoWordmark({ className }: WordmarkProps) {
 interface LogoProps {
   className?: string;
   variant?: "stacked" | "inline";
+  /** Preload the image: only for the copy in the header, which is above the fold */
+  priority?: boolean;
 }
 
 /** Official full brand logo from public/koncave-logo.png */
-export function Logo({ className, variant = "stacked" }: LogoProps) {
+export function Logo({ className, variant = "stacked", priority = false }: LogoProps) {
   return (
     <span className={cn("relative inline-flex items-center", className)}>
       <Image
         src="/koncave-logo.png"
         alt="Koncave Cinema"
-        width={1643}
-        height={957}
-        priority
+        // The size it's drawn at (48 px high at most), so the browser fetches a small copy, not
+        // the 3840-wide one
+        width={83}
+        height={48}
+        priority={priority}
         className={cn(
           "w-auto object-contain transition-transform duration-300",
           variant === "inline" ? "h-9 sm:h-10" : "h-10 sm:h-12",
         )}
       />
-      <span className="sr-only">Koncave Cinema</span>
     </span>
   );
 }

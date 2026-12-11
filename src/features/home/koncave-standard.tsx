@@ -36,7 +36,7 @@ export function KoncaveStandard() {
       <div className="mx-auto max-w-360 px-5 sm:px-8 lg:px-16">
         <div className="grid gap-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-24">
           <div className="reveal lg:sticky lg:top-32 lg:self-start">
-            <p className="flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand uppercase">
+            <p className="flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand-text uppercase">
               <span aria-hidden="true" className="h-px w-6 bg-brand" />
               The Koncave standard
             </p>
@@ -82,7 +82,7 @@ export function KoncaveStandard() {
         </div>
 
         <div className="mt-16 flex flex-col gap-4 rounded-2xl border border-white/8 bg-white/2 px-6 py-5 sm:flex-row sm:items-center sm:gap-8">
-          <p className="text-[0.65rem] font-bold tracking-[0.3em] text-white/45 uppercase">
+          <p className="text-[0.65rem] font-bold tracking-[0.3em] text-white/55 uppercase">
             On the slate
           </p>
           <ul className="flex flex-wrap gap-x-8 gap-y-3" aria-label="Coming soon">

@@ -20,7 +20,7 @@ export function Footer() {
             <ul className="flex flex-wrap gap-2" aria-label="Compliance">
               <li className="inline-flex items-center gap-1.5 rounded-full border border-white/12 px-3 py-1 text-xs font-medium">
                 <Clapperboard className="size-3.5 text-brand" />
-                NFVCB classified films
+                NFVCB age ratings
               </li>
               <li className="inline-flex items-center gap-1.5 rounded-full border border-white/12 px-3 py-1 text-xs font-medium">
                 <ShieldCheck className="size-3.5 text-brand" />
@@ -52,8 +52,14 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col gap-4 border-t border-white/8 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © <CurrentYear /> Koncave Cinema. Films classified by the NFVCB. Your data is protected
-            under the Nigeria Data Protection Act.
+            © <CurrentYear /> Koncave Cinema. Your data is protected under the Nigeria Data
+            Protection Act.
+          </p>
+          {/* The location check's database asks for this credit (its licence) */}
+          <p>
+            <a href="https://db-ip.com" className="hover:text-foreground hover:underline">
+              IP Geolocation by DB-IP
+            </a>
           </p>
         </div>
       </div>

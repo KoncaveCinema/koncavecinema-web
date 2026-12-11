@@ -1,21 +1,22 @@
-import type { AgeRating } from "@/lib/format";
+import type { PublicFilmStatus } from "@/api/movies/movies-schemas";
+import type { TierPrices } from "@/api/showtimes/showtimes-schemas";
+import type { AgeRating } from "@/types/domain";
 
-export type TicketTier = "INDIVIDUAL" | "PUBLIC" | "PRIVATE_5" | "PRIVATE_10";
-
-/** A showtime as the API returns it (GET /movies/:slug), with tier prices from its capacity endpoint. */
+/** A screening as the API lists it (GET /showtimes or GET /movies/:slug), with what each room costs. */
 export interface CatalogShowtime {
   id: string;
   startTime: string;
   endTime: string;
   currency: string;
-  basePrice: number;
-  /** Ticket price per tier before the payment processing fee */
-  tierPrices: Partial<Record<TicketTier, number>>;
+  /** What one Individual seat costs the buyer, fee included */
+  priceFrom: number;
+  /** What one booking of each room costs the buyer (the API's totalPayable) */
+  tierPrices: TierPrices;
 }
 
 /**
- * A published film. Only fields the API provides; anything the design wants beyond these (cast,
- * director, genres, teasers) is a request for the API first (implementation_plan.md section 8).
+ * A public film: published, or announced as coming soon. Only fields the API provides; anything
+ * the design wants beyond these (cast, director, genres) is a request for the API first.
  */
 export interface CatalogFilm {
   id: string;
@@ -25,17 +26,28 @@ export interface CatalogFilm {
   durationMinutes: number;
   ageRating: AgeRating;
   producerName: string;
+  status: PublicFilmStatus;
   trailerUrl: string | null;
   posterLandscape: string;
   posterPortrait: string;
+  /** The lowest a buyer pays for a seat (fee included); null when no screening is open */
+  priceFrom: { amount: number; currency: string } | null;
+  /** Start of the next screening not yet over; it may lie beyond `showtimes` */
+  nextShowtimeAt: string | null;
+  /** Screenings not yet over, in all */
+  showtimeCount: number;
+  /**
+   * Its screenings, soonest first. In lists: those in the schedule window (GET /showtimes, the
+   * next 14 days). On the film page: every one not yet over (GET /movies/:slug).
+   */
   showtimes: CatalogShowtime[];
 }
 
-export interface Catalog {
-  films: CatalogFilm[];
-  source: "api" | "fixtures";
-  /** True when the API could not be reached; sections render their empty states */
-  unavailable: boolean;
+/** GET /movies/:slug: the film page's film, with its certificate */
+export interface FilmDetail extends CatalogFilm {
+  /** NFVCB classification certificate, once the film has been bound to one */
+  nfvcbCertNumber: string | null;
+  nfvcbCertUrl: string | null;
 }
 
 /** A showtime together with its film, the unit most home sections render */

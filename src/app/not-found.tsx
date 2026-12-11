@@ -24,7 +24,7 @@ export default function NotFound() {
           <SeatRows className="-z-10 opacity-70" />
 
           <div className="mx-auto max-w-2xl text-center">
-            <p className="animate-rise text-[0.7rem] font-bold tracking-[0.32em] text-brand uppercase">
+            <p className="animate-rise text-[0.7rem] font-bold tracking-[0.32em] text-brand-text uppercase">
               Error 404
             </p>
             <p
@@ -58,7 +58,7 @@ export default function NotFound() {
                 </Link>
               </Button>
               <Button asChild size="xl" variant="glass">
-                <Link href="/#now-showing">
+                <Link href="/movies">
                   <Film data-icon="inline-start" />
                   Browse films
                 </Link>

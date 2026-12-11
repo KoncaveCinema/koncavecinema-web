@@ -1,3 +1,5 @@
+import { downloadFile } from "./download";
+
 /**
  * Builds an iCalendar (RFC 5545) event that Google Calendar, Apple Calendar and Outlook all
  * import. Used for "Add to calendar" on showtimes, with no backend involved.
@@ -72,4 +74,24 @@ export function buildIcs(event: CalendarEvent, stamp: string = new Date().toISOS
   ].filter((line): line is string => Boolean(line));
 
   return lines.map(fold).join("\r\n") + "\r\n";
+}
+
+/** A link that opens Google Calendar with the event filled in. */
+export function googleCalendarUrl(event: CalendarEvent): string {
+  const url = new URL("https://calendar.google.com/calendar/render");
+  url.searchParams.set("action", "TEMPLATE");
+  url.searchParams.set("text", event.title);
+  url.searchParams.set("dates", `${toIcsDate(event.start)}/${toIcsDate(event.end)}`);
+  if (event.description) url.searchParams.set("details", event.description);
+  if (event.location) url.searchParams.set("location", event.location);
+  return url.toString();
+}
+
+/** Saves the event as an .ics file through the browser's download (browser only). */
+export function downloadIcs(event: CalendarEvent, filename: string) {
+  downloadFile(
+    buildIcs(event),
+    "text/calendar;charset=utf-8",
+    filename.endsWith(".ics") ? filename : `${filename}.ics`,
+  );
 }

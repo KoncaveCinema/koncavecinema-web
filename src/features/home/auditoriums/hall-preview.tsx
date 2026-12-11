@@ -1,8 +1,8 @@
 import { Mic, MicOff, Pause, ShieldCheck, UserPlus, Volume2 } from "lucide-react";
 import Image from "next/image";
 
-import type { TicketTier } from "@/features/catalog/types";
 import { cn } from "@/lib/utils";
+import type { TicketTier } from "@/types/domain";
 
 /*
  * Faithful previews of each hall's interface, in plain HTML and CSS, for the "Peek inside"
@@ -81,7 +81,7 @@ function PublicHall() {
             </li>
           ))}
         </ul>
-        <p className="m-3 mt-0 rounded-full border border-white/10 px-3 py-2 text-white/40">
+        <p className="m-3 mt-0 rounded-full border border-white/10 px-3 py-2 text-white/55">
           Say something to the hall…
         </p>
       </div>

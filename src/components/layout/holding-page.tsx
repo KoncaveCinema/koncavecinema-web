@@ -17,7 +17,9 @@ export function HoldingPage({ eyebrow = "Coming soon", title, description }: Hol
       <CrimsonHalo className="-z-10 opacity-70" />
       <Spotlights className="-z-10" />
       <div className="mx-auto max-w-2xl text-center">
-        <p className="text-[0.7rem] font-bold tracking-[0.32em] text-brand uppercase">{eyebrow}</p>
+        <p className="text-[0.7rem] font-bold tracking-[0.32em] text-brand-text uppercase">
+          {eyebrow}
+        </p>
         <h1 className="mt-4 font-display text-4xl font-black text-balance sm:text-5xl">{title}</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-muted-foreground">
           {description}

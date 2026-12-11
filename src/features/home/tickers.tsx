@@ -1,8 +1,7 @@
 import { Sprockets } from "@/components/brand/atmosphere";
 import { Ticker } from "@/components/brand/ticker";
 import { LocalTime } from "@/components/cinema/live-time";
-import { getCatalog } from "@/features/catalog/get-catalog";
-import { sortedShowtimes } from "@/features/catalog/screening";
+import { getNowShowing } from "@/features/catalog/queries";
 
 /* The home page's scrolling bands: the tape under the hero and the film strip above the footer. */
 
@@ -57,7 +56,7 @@ export function PremiereTape() {
             duration={70}
             reverse
             separator={<Star className="mx-6 size-3 text-brand" />}
-            itemClassName="font-display text-sm font-black tracking-[0.18em] text-white/45 uppercase"
+            itemClassName="font-display text-sm font-black tracking-[0.18em] text-white/55 uppercase"
           />
         </div>
       </div>
@@ -67,8 +66,8 @@ export function PremiereTape() {
 
 /** A film strip of what is showing and when, running above the footer. */
 export async function ShowingStrip() {
-  const { films } = await getCatalog();
-  const billed = films.filter((film) => film.showtimes.length > 0);
+  const { films } = await getNowShowing();
+  const billed = films.filter((film) => film.nextShowtimeAt !== null);
   if (billed.length === 0) return null;
 
   return (
@@ -85,7 +84,7 @@ export async function ShowingStrip() {
               {film.title}
             </span>
             <span className="text-sm font-medium text-white/50">
-              <LocalTime iso={sortedShowtimes(film)[0]!.startTime} />
+              <LocalTime iso={film.nextShowtimeAt!} />
             </span>
           </span>
         ))}
