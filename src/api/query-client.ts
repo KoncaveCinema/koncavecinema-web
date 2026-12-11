@@ -1,5 +1,13 @@
-import { environmentManager, MutationCache, QueryClient, type Query } from "@tanstack/react-query";
+import {
+  environmentManager,
+  MutationCache,
+  QueryCache,
+  QueryClient,
+  type Query,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
+
+import { reportError } from "@/lib/monitoring/report";
 
 import { refreshCatalog } from "./catalog-actions";
 import { isApiError } from "./errors";
@@ -7,9 +15,14 @@ import { matchesPrefixes, refetchAfter, refreshesCatalog } from "./refetch";
 
 function makeQueryClient(): QueryClient {
   const queryClient: QueryClient = new QueryClient({
+    // A query that failed after its retries: the screen shows its error, and a bug (an API 5xx,
+    // a response off its schema) is reported. Refusals and being offline are not
+    queryCache: new QueryCache({ onError: reportError }),
     // After a mutation succeeds, refetch what it changed (refetch.ts), found by its key: its
     // operation name. It waits only for the changed queries on screen; a failure there says so.
     mutationCache: new MutationCache({
+      // As for queries: the form says what went wrong, and a bug is reported
+      onError: reportError,
       onSuccess: (_data, _variables, _context, mutation) => {
         const [operation] = mutation.options.mutationKey ?? [];
         if (typeof operation === "string" && refreshesCatalog.has(operation)) {

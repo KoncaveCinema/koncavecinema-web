@@ -3,6 +3,8 @@
 
 import { useEffect } from "react";
 
+import { reportError } from "@/lib/monitoring/report";
+
 import { ErrorState } from "./states";
 
 /**
@@ -12,8 +14,8 @@ import { ErrorState } from "./states";
  */
 export function RouteError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
-    // Reported to monitoring from Phase F9; the console is enough until then
     console.error(error);
+    reportError(error);
   }, [error]);
 
   return (

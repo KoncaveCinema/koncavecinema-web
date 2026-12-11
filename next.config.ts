@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 // Validates the environment at startup and build time
@@ -41,6 +42,8 @@ const contentSecurityPolicy = [
     "wss://*.livekit.cloud https://*.livekit.cloud",
     "https://*.mux.com https://*.litix.io https://storage.googleapis.com",
     GOOGLE_SIGN_IN,
+    // Error reports, to Sentry's EU region
+    "https://*.ingest.de.sentry.io",
     // Turbopack's hot reload
     dev ? "ws:" : "",
     toolbar("wss://ws-us3.pusher.com").trim(),
@@ -142,4 +145,18 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Sentry's build step (src/lib/monitoring): with SENTRY_AUTH_TOKEN (and SENTRY_ORG,
+// SENTRY_PROJECT, which it reads itself) it uploads the browser source maps, then removes them
+// from the deployment. Everything else it can add at build time is off: the app reports errors
+// only, and nothing may grow the pages or change their scripts on every release.
+export default withSentryConfig(nextConfig, {
+  authToken: env.SENTRY_AUTH_TOKEN,
+  silent: !env.SENTRY_AUTH_TOKEN,
+  telemetry: false,
+  sourcemaps: { disable: !env.SENTRY_AUTH_TOKEN, deleteSourcemapsAfterUpload: true },
+  // The browser takes the commit from NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA in its own chunk
+  release: { inject: false },
+  buildTimeInstrumentation: false,
+  routeManifestInjection: false,
+  suppressOnRouterTransitionStartWarning: true,
+});

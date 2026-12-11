@@ -25,6 +25,9 @@ export const env = createEnv({
     // Staging only: when set, every page asks for this password (any username). Never set it
     // on production
     STAGING_PASSWORD: z.string().min(12).optional(),
+    // Build time only: uploads the browser source maps to Sentry (then removes them from the
+    // deployment), for readable stack traces. Without it errors still arrive, minified
+    SENTRY_AUTH_TOKEN: z.string().optional(),
   },
   client: {
     // Public origin of this web app, used for canonical URLs, Open Graph and Paystack callbacks
@@ -34,6 +37,13 @@ export const env = createEnv({
     // The OAuth client ID of "Sign in with Google": the same value as the API's GOOGLE_CLIENT_ID
     // (not a secret). Unset, the Google button isn't shown and email sign-in works alone
     NEXT_PUBLIC_GOOGLE_CLIENT_ID: z.string().optional(),
+    // Where Sentry (EU region) receives this app's errors. Public, like any DSN. Unset, nothing
+    // is reported, as in local development
+    NEXT_PUBLIC_SENTRY_DSN: z.url().optional(),
+    // Set by Vercel when its system variables are exposed: which deployment and commit an error
+    // came from
+    NEXT_PUBLIC_VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
+    NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA: z.string().optional(),
   },
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
@@ -41,9 +51,13 @@ export const env = createEnv({
     API_DEBUG: process.env.API_DEBUG,
     VERCEL_ENV: process.env.VERCEL_ENV,
     STAGING_PASSWORD: process.env.STAGING_PASSWORD,
+    SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+    NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
+    NEXT_PUBLIC_VERCEL_ENV: process.env.NEXT_PUBLIC_VERCEL_ENV,
+    NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA,
   },
   emptyStringAsUndefined: true,
   // Lets tooling (lint, unit tests) import modules without a full environment
