@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { apiFieldErrors, filmSchema, toFilmInput, type FilmValues } from "./schemas";
+import {
+  apiFieldErrors,
+  filmSchema,
+  parseCast,
+  parseCrew,
+  toFilmInput,
+  type FilmValues,
+} from "./schemas";
 
 /* What the film form sends: the API's rules for film details, and its errors under the fields. */
 
@@ -55,6 +62,14 @@ describe("sending a film", () => {
     expect(filmSchema.safeParse({ ...saved, releaseYear: "1899" }).success).toBe(false);
   });
 
+  it("takes any genre, but not the same one twice in a different case", () => {
+    expect(
+      filmSchema.parse({ ...saved, genres: ["Period Drama", "Nollywood Classic"] }).genres,
+    ).toEqual(["Period Drama", "Nollywood Classic"]);
+    expect(filmSchema.safeParse({ ...saved, genres: ["Drama", "drama"] }).success).toBe(false);
+    expect(filmSchema.safeParse({ ...saved, genres: ["X"] }).success).toBe(false);
+  });
+
   it("refuses details beyond the API's limits", () => {
     expect(filmSchema.safeParse({ ...saved, tagline: "x".repeat(151) }).success).toBe(false);
     expect(
@@ -88,5 +103,44 @@ describe("the API's refusals", () => {
       ],
       other: ["Something else went wrong"],
     });
+  });
+});
+
+describe("pasting a list", () => {
+  it("reads a cast as Name - Part, the part optional, any dash, hyphenated names whole", () => {
+    const { rows, problems } = parseCast(
+      [
+        "Henry Coxe – English documentary photographer (lead) ",
+        "Ini Dima-Okojie - Female lead",
+        "",
+        "Nkem Owoh",
+      ].join("\n"),
+    );
+    expect(problems).toEqual([]);
+    expect(rows).toEqual([
+      { name: "Henry Coxe", part: "English documentary photographer (lead)" },
+      { name: "Ini Dima-Okojie", part: "Female lead" },
+      { name: "Nkem Owoh", part: "" },
+    ]);
+  });
+
+  it("reads a crew as Role: Name, several names to one role, and points out other lines", () => {
+    const { rows, problems } = parseCrew(
+      [
+        "Director: Ifan Ifeanyi Michael",
+        "Producer: Kelechi Freeman Ukadike, Melvin Oduah",
+        "Kulanen Ikyo",
+        ": Nobody",
+      ].join("\n"),
+    );
+    expect(rows).toEqual([
+      { role: "Director", name: "Ifan Ifeanyi Michael" },
+      { role: "Producer", name: "Kelechi Freeman Ukadike" },
+      { role: "Producer", name: "Melvin Oduah" },
+    ]);
+    expect(problems).toEqual([
+      { line: 3, text: "Kulanen Ikyo" },
+      { line: 4, text: ": Nobody" },
+    ]);
   });
 });

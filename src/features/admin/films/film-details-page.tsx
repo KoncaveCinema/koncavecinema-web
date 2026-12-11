@@ -45,7 +45,6 @@ import {
 
 import { ShowtimeDialog } from "../showtimes/showtime-dialog";
 import type { AdminFilm, FilmUpdate } from "@/api/admin/films-schemas";
-import { GENRES, type Genre } from "@/api/movies/movies-schemas";
 import { FilmForm } from "./film-form";
 import { MediaPanel } from "./media-panel";
 import { PostersPanel } from "./posters-panel";
@@ -247,10 +246,7 @@ function Details({ film }: { film: AdminFilm }) {
             watermarkMode: film.watermarkMode,
             tagline: film.tagline ?? "",
             releaseYear: film.releaseYear,
-            // A genre the form doesn't know (added to the API later) would block saving
-            genres: film.genres.filter((genre): genre is Genre =>
-              (GENRES as readonly string[]).includes(genre),
-            ),
+            genres: film.genres,
             languages: film.languages,
             cast: film.cast.map(({ name, part }) => ({ name, part: part ?? "" })),
             crew: film.crew,

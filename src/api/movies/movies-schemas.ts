@@ -7,7 +7,10 @@ import { ageRatingSchema, tierPricesSchema } from "../showtimes/showtimes-schema
  * (dev, 310291c; film details main, a947ba6): only the fields the screens use.
  */
 
-/** The genres a film can have (GET /movies and the admin film form), exactly as the API spells them */
+/**
+ * Common genres, offered as suggestions in the admin film form. A film's genres are any text
+ * (API b6be2c6: 2 to 40 characters, up to 5, no repeats ignoring case)
+ */
 export const GENRES = [
   "Action",
   "Adventure",
@@ -29,7 +32,6 @@ export const GENRES = [
   "Thriller",
   "War",
 ] as const;
-export type Genre = (typeof GENRES)[number];
 
 /** A cast credit, in billing order; `part` is absent when the role isn't credited */
 export const castMemberSchema = z.object({ name: z.string(), part: z.string().optional() });
@@ -60,7 +62,7 @@ const filmFields = {
   /** A one-line hook; null when not set */
   tagline: z.string().nullable(),
   releaseYear: z.number().nullable(),
-  /** Up to 5 of GENRES; read as text so a genre added to the API later still shows */
+  /** Up to 5, any text */
   genres: z.array(z.string()),
 };
 

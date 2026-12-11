@@ -1,7 +1,7 @@
 // Client code without its own "use client": only the film form (a client module) imports it.
 
 import { cn } from "cn";
-import { ArrowDown, ArrowUp, Check, ChevronDown, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ClipboardPaste, Plus, X } from "lucide-react";
 import { useId, useState, type KeyboardEvent } from "react";
 import {
   useFieldArray,
@@ -11,27 +11,36 @@ import {
   type UseFormSetValue,
 } from "react-hook-form";
 
-import { GENRES } from "@/api/movies/movies-schemas";
-import { triggerClass } from "@/components/console/pickers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Command, CommandItem, CommandList } from "@/components/ui/command";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Textarea } from "@/components/ui/textarea";
 import { FieldError, fieldClass } from "@/features/auth/form-parts";
 
 import {
-  COMMON_LANGUAGES,
   CREW_ROLES,
   MAX_CAST,
   MAX_CREW,
+  parseCast,
+  parseCrew,
   type FilmFormInput,
   type FilmValues,
+  type PastedCredits,
 } from "./schemas";
 
 /*
@@ -41,88 +50,34 @@ import {
 
 type FilmControl = Control<FilmFormInput, unknown, FilmValues>;
 
-/** Up to 5 genres from the API's list, ticked in a searchable list */
-export function GenrePicker({
+/** How many suggestions show at once: the ones matching what's typed */
+const SHOWN_SUGGESTIONS = 8;
+
+/**
+ * Up to 5 short labels as chips (genres, languages): typed, Enter or a comma adds one, or one of
+ * the suggestions. Each 2 to 40 characters, and no repeats ignoring case, as the API takes them.
+ */
+export function TagsField({
   id,
   value,
   onChange,
+  suggestions,
+  noun,
   invalid,
 }: {
   id: string;
   value: string[];
-  onChange: (genres: string[]) => void;
-  invalid?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const listId = useId();
-  const full = value.length >= 5;
-  // Kept in the API's order, whatever order they were ticked in
-  const toggle = (genre: string) =>
-    onChange(
-      value.includes(genre)
-        ? value.filter((chosen) => chosen !== genre)
-        : GENRES.filter((item) => item === genre || value.includes(item)),
-    );
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          id={id}
-          type="button"
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-invalid={invalid || undefined}
-          data-placeholder={value.length ? undefined : ""}
-          className={triggerClass}
-        >
-          <span className="truncate">{value.length ? value.join(", ") : "Choose up to 5"}</span>
-          <ChevronDown aria-hidden="true" className="size-4 shrink-0 opacity-50" />
-        </button>
-      </PopoverTrigger>
-      <PopoverContent id={listId} className="w-(--radix-popover-trigger-width) min-w-56 p-0">
-        <Command>
-          <CommandList>
-            {GENRES.map((genre) => {
-              const chosen = value.includes(genre);
-              return (
-                <CommandItem
-                  key={genre}
-                  value={genre}
-                  disabled={full && !chosen}
-                  onSelect={() => toggle(genre)}
-                >
-                  {genre}
-                  {chosen && <Check className="absolute right-2 size-3.5 text-brand" />}
-                </CommandItem>
-              );
-            })}
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
-/** Up to 5 languages as chips: typed (Enter adds) or one of the common ones */
-export function LanguagesField({
-  id,
-  value,
-  onChange,
-  invalid,
-}: {
-  id: string;
-  value: string[];
-  onChange: (languages: string[]) => void;
+  onChange: (tags: string[]) => void;
+  suggestions: readonly string[];
+  /** "genre" or "language", for the placeholder and the remove buttons */
+  noun: string;
   invalid?: boolean;
 }) {
   const [draft, setDraft] = useState("");
   const full = value.length >= 5;
-  const has = (language: string) =>
-    value.some((chosen) => chosen.toLowerCase() === language.toLowerCase());
-  const add = (language: string) => {
-    const clean = language.trim();
+  const has = (tag: string) => value.some((chosen) => chosen.toLowerCase() === tag.toLowerCase());
+  const add = (tag: string) => {
+    const clean = tag.trim();
     if (clean.length >= 2 && clean.length <= 40 && !has(clean) && !full) {
       onChange([...value, clean]);
     }
@@ -130,27 +85,31 @@ export function LanguagesField({
   };
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter" || event.key === ",") {
-      // Adds the language; never sends the form
+      // Adds the tag; never sends the form
       event.preventDefault();
       add(draft);
     }
   };
+  const typed = draft.trim().toLowerCase();
+  const offered = suggestions
+    .filter((tag) => !has(tag) && tag.toLowerCase().includes(typed))
+    .slice(0, SHOWN_SUGGESTIONS);
 
   return (
     <div className="space-y-3">
       {value.length > 0 && (
         <ul className="flex flex-wrap gap-2">
-          {value.map((language) => (
-            <li key={language}>
+          {value.map((tag) => (
+            <li key={tag}>
               <Badge variant="outline" className="h-8 gap-1.5 rounded-full pr-1 pl-3 text-sm">
-                {language}
+                {tag}
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon-xs"
                   className="rounded-full"
-                  aria-label={`Remove ${language}`}
-                  onClick={() => onChange(value.filter((chosen) => chosen !== language))}
+                  aria-label={`Remove ${tag}`}
+                  onClick={() => onChange(value.filter((chosen) => chosen !== tag))}
                 >
                   <X />
                 </Button>
@@ -167,22 +126,16 @@ export function LanguagesField({
         onBlur={() => draft.trim() && add(draft)}
         maxLength={40}
         disabled={full}
-        placeholder={full ? "5 languages added" : "Type a language, then Enter"}
+        placeholder={full ? `5 ${noun}s added` : `Type a ${noun}, then Enter`}
         aria-invalid={invalid || undefined}
         className={fieldClass}
       />
-      {!full && (
+      {!full && offered.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {COMMON_LANGUAGES.filter((language) => !has(language)).map((language) => (
-            <Button
-              key={language}
-              type="button"
-              variant="outline"
-              size="xs"
-              onClick={() => add(language)}
-            >
+          {offered.map((tag) => (
+            <Button key={tag} type="button" variant="outline" size="xs" onClick={() => add(tag)}>
               <Plus data-icon="inline-start" />
-              {language}
+              {tag}
             </Button>
           ))}
         </div>
@@ -242,6 +195,144 @@ function RowActions({
 
 const rowClass = "flex flex-col gap-3 sm:flex-row sm:items-start";
 
+/**
+ * Many credits at once: a list pasted in one format, shown as rows before it is added. Lines
+ * that don't follow the format are listed by number, and nothing is added until they're fixed.
+ */
+function PasteCredits<Row>({
+  noun,
+  format,
+  example,
+  parse,
+  describe,
+  max,
+  current,
+  onAdd,
+}: {
+  /** "cast member" or "crew credit" */
+  noun: string;
+  format: string;
+  example: string;
+  parse: (text: string) => PastedCredits<Row>;
+  /** A row as the preview shows it: the person, and their part or role */
+  describe: (row: Row) => { primary: string; secondary?: string };
+  max: number;
+  /** Rows already in the form */
+  current: number;
+  onAdd: (rows: Row[], replace: boolean) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [replace, setReplace] = useState(false);
+  const textId = useId();
+  const { rows, problems } = parse(text);
+  const room = max - (replace ? 0 : current);
+  const tooMany = rows.length > room;
+  const close = (next: boolean) => {
+    setOpen(next);
+    if (!next) {
+      setText("");
+      setReplace(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={close}>
+      <DialogTrigger asChild>
+        <Button type="button" variant="outline" size="sm">
+          <ClipboardPaste data-icon="inline-start" />
+          Paste a list
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="border border-white/10 bg-surface-1 sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle className="font-display text-lg font-bold">Paste a list</DialogTitle>
+          <DialogDescription className="text-white/55">
+            One per line, as <span className="font-mono text-white/80">{format}</span>.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div>
+            <label htmlFor={textId} className="text-xs font-semibold tracking-wide text-white/80">
+              List
+            </label>
+            <Textarea
+              id={textId}
+              rows={7}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder={example}
+              className="mt-2 font-mono text-sm"
+            />
+          </div>
+          {problems.length > 0 && (
+            <div role="alert" className="text-sm text-destructive">
+              <p>
+                {problems.length === 1 ? "This line doesn't" : "These lines don't"} follow{" "}
+                <span className="font-mono">{format}</span>:
+              </p>
+              <ul className="mt-1 space-y-0.5">
+                {problems.map((problem) => (
+                  <li key={problem.line} className="truncate">
+                    Line {problem.line}: {problem.text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {rows.length > 0 && (
+            <div>
+              <p className="text-xs font-semibold tracking-wide text-white/80">
+                {rows.length} {rows.length === 1 ? noun : `${noun}s`} to add
+              </p>
+              <ol className="mt-2 max-h-56 divide-y divide-white/8 overflow-y-auto rounded-xl border border-white/10">
+                {rows.map((row, index) => {
+                  const { primary, secondary } = describe(row);
+                  return (
+                    <li key={index} className="flex gap-3 px-3 py-2 text-sm">
+                      <span className="w-6 shrink-0 text-white/55 tabular-nums">{index + 1}.</span>
+                      <span className="min-w-0">
+                        <span className="font-semibold">{primary}</span>
+                        {secondary && <span className="text-white/60"> · {secondary}</span>}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          )}
+          {current > 0 && (
+            <label className="flex items-center gap-2.5 text-sm text-white/80">
+              <Checkbox checked={replace} onCheckedChange={(value) => setReplace(value === true)} />
+              Replace the {current} already in the form
+            </label>
+          )}
+          {tooMany && (
+            <p role="alert" className="text-sm text-destructive">
+              Only {room} more fit: a film takes up to {max}.
+            </p>
+          )}
+        </div>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => close(false)}>
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            disabled={!rows.length || problems.length > 0 || tooMany}
+            onClick={() => {
+              onAdd(rows, replace);
+              close(false);
+            }}
+          >
+            {replace ? "Replace" : "Add"} {rows.length || ""}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /** The cast in billing order: a name, and the part when it's credited */
 export function CastFields({
   control,
@@ -252,7 +343,7 @@ export function CastFields({
   register: UseFormRegister<FilmFormInput>;
   errors: FieldErrors<FilmFormInput>;
 }) {
-  const { fields, append, move, remove } = useFieldArray({ control, name: "cast" });
+  const { fields, append, move, remove, replace } = useFieldArray({ control, name: "cast" });
   return (
     <div className="space-y-3">
       {fields.length > 0 && (
@@ -297,16 +388,32 @@ export function CastFields({
           })}
         </ol>
       )}
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={fields.length >= MAX_CAST}
-        onClick={() => append({ name: "", part: "" })}
-      >
-        <Plus data-icon="inline-start" />
-        Add cast member
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={fields.length >= MAX_CAST}
+          onClick={() => append({ name: "", part: "" })}
+        >
+          <Plus data-icon="inline-start" />
+          Add cast member
+        </Button>
+        <PasteCredits
+          noun="cast member"
+          format="Name - Part"
+          example={[
+            "Henry Coxe - English documentary photographer (lead)",
+            "Ini Dima-Okojie - Female lead",
+            "Nkem Owoh",
+          ].join("\n")}
+          parse={parseCast}
+          describe={(row) => ({ primary: row.name, secondary: row.part || undefined })}
+          max={MAX_CAST}
+          current={fields.length}
+          onAdd={(rows, all) => (all ? replace(rows) : append(rows))}
+        />
+      </div>
       <FieldError message={errors.cast?.root?.message ?? errors.cast?.message} />
     </div>
   );
@@ -324,7 +431,7 @@ export function CrewFields({
   setValue: UseFormSetValue<FilmFormInput>;
   errors: FieldErrors<FilmFormInput>;
 }) {
-  const { fields, append, move, remove } = useFieldArray({ control, name: "crew" });
+  const { fields, append, move, remove, replace } = useFieldArray({ control, name: "crew" });
   return (
     <div className="space-y-3">
       {fields.length > 0 && (
@@ -396,16 +503,32 @@ export function CrewFields({
           })}
         </ol>
       )}
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={fields.length >= MAX_CREW}
-        onClick={() => append({ role: "", name: "" })}
-      >
-        <Plus data-icon="inline-start" />
-        Add crew credit
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={fields.length >= MAX_CREW}
+          onClick={() => append({ role: "", name: "" })}
+        >
+          <Plus data-icon="inline-start" />
+          Add crew credit
+        </Button>
+        <PasteCredits
+          noun="crew credit"
+          format="Role: Name"
+          example={[
+            "Director: Ifan Ifeanyi Michael",
+            "Producer: Kelechi Freeman Ukadike, Melvin Oduah",
+            "Composer: Kulanen Ikyo",
+          ].join("\n")}
+          parse={parseCrew}
+          describe={(row) => ({ primary: row.name, secondary: row.role })}
+          max={MAX_CREW}
+          current={fields.length}
+          onAdd={(rows, all) => (all ? replace(rows) : append(rows))}
+        />
+      </div>
       <FieldError message={errors.crew?.root?.message ?? errors.crew?.message} />
     </div>
   );

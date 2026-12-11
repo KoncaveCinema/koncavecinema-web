@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import type { FilmInput, FilmUpdate } from "@/api/admin/films-schemas";
-import { GENRES } from "@/api/movies/movies-schemas";
 
 /* The film forms' rules, mirroring the API's CreateMovieDto and BindNfvcbComplianceDto, so a
    mistake is caught under its field before the request is sent. */
@@ -81,7 +80,14 @@ export const filmSchema = z.object({
         .max(LATEST_YEAR, `A year from 1900 to ${LATEST_YEAR}.`),
     ])
     .nullable(),
-  genres: z.array(z.enum(GENRES)).max(5, "Choose up to 5 genres."),
+  // Any text, as the API takes it since b6be2c6; the 19 common ones are suggestions only
+  genres: z
+    .array(z.string().trim().min(2, "At least 2 characters.").max(40, "At most 40 characters."))
+    .max(5, "Add up to 5 genres.")
+    .refine(
+      (genres) => new Set(genres.map((genre) => genre.toLowerCase())).size === genres.length,
+      "Each genre may appear once.",
+    ),
   languages: z
     .array(z.string().trim().min(2, "At least 2 characters.").max(40, "At most 40 characters."))
     .max(5, "Add up to 5 languages."),
@@ -169,6 +175,70 @@ export function toFilmInput(values: FilmValues, initial?: FilmValues): FilmInput
     ),
   );
   return changed;
+}
+
+/** A pasted list read into rows, and the lines that don't follow the format */
+export interface PastedCredits<Row> {
+  rows: Row[];
+  problems: { line: number; text: string }[];
+}
+
+/** The lines of a pasted list: trimmed, blank ones skipped, each with its line number */
+function pastedLines(text: string) {
+  return text
+    .split(/\r?\n/)
+    .map((line, index) => ({ line: index + 1, text: line.trim() }))
+    .filter(({ text }) => text);
+}
+
+const CAST_LINE_LIMIT = { name: 100, part: 100 };
+
+/**
+ * A pasted cast, one per line in billing order: `Name - Part`, or just `Name` when the part
+ * isn't credited. Any dash works between them (-, – or —), with a space either side so a
+ * hyphenated name stays whole.
+ */
+export function parseCast(text: string): PastedCredits<{ name: string; part: string }> {
+  const result: PastedCredits<{ name: string; part: string }> = { rows: [], problems: [] };
+  for (const { line, text: entry } of pastedLines(text)) {
+    const [name = "", ...rest] = entry.split(/\s+[-–—]\s+/);
+    const part = rest.join(" - ").trim();
+    if (!name.trim() || name.length > CAST_LINE_LIMIT.name || part.length > CAST_LINE_LIMIT.part) {
+      result.problems.push({ line, text: entry });
+    } else {
+      result.rows.push({ name: name.trim(), part });
+    }
+  }
+  return result;
+}
+
+/**
+ * A pasted crew, one role per line in display order: `Role: Name`. Several people in one role
+ * are separated by commas (`Producer: Kelechi Ukadike, Melvin Oduah`), each becoming a credit.
+ */
+export function parseCrew(text: string): PastedCredits<{ role: string; name: string }> {
+  const result: PastedCredits<{ role: string; name: string }> = { rows: [], problems: [] };
+  for (const { line, text: entry } of pastedLines(text)) {
+    const colon = entry.indexOf(":");
+    const role = entry.slice(0, colon).trim();
+    const names = entry
+      .slice(colon + 1)
+      .split(",")
+      .map((name) => name.trim())
+      .filter(Boolean);
+    if (
+      colon < 1 ||
+      !role ||
+      role.length > 60 ||
+      !names.length ||
+      names.some((n) => n.length > 100)
+    ) {
+      result.problems.push({ line, text: entry });
+    } else {
+      result.rows.push(...names.map((name) => ({ role, name })));
+    }
+  }
+  return result;
 }
 
 /** The form's fields the API names at the start of its messages, e.g. "cast.3.name must be…" */

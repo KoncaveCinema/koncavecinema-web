@@ -11,9 +11,11 @@ import { FieldError, FormAlert, fieldClass } from "@/features/auth/form-parts";
 import { ratingDescription, ratingLabel } from "@/lib/format";
 
 import type { FilmInput, FilmUpdate } from "@/api/admin/films-schemas";
-import { CastFields, CrewFields, GenrePicker, LanguagesField } from "./credit-fields";
+import { GENRES } from "@/api/movies/movies-schemas";
+import { CastFields, CrewFields, TagsField } from "./credit-fields";
 import {
   AGE_RATINGS,
+  COMMON_LANGUAGES,
   LATEST_YEAR,
   WATERMARK_MODES,
   apiFieldErrors,
@@ -191,7 +193,7 @@ export function FilmForm({
         <Field
           id="synopsis"
           label="Synopsis"
-          hint="Shown on the film's page. A paragraph or two, no spoilers; a blank line starts a new paragraph."
+          hint="Shown on the film's page. A paragraph or two, no spoilers; each new line starts a paragraph."
           error={errors.synopsis?.message}
           className="sm:col-span-2"
         >
@@ -314,13 +316,20 @@ export function FilmForm({
           </p>
         </div>
         <div className="grid gap-6 sm:grid-cols-2">
-          <Field id="genres" label="Genres" hint="Up to 5." error={errors.genres?.message}>
+          <Field
+            id="genres"
+            label="Genres"
+            hint="Up to 5. Type any genre, or pick a suggestion."
+            error={errors.genres?.message}
+          >
             <Controller
               control={control}
               name="genres"
               render={({ field }) => (
-                <GenrePicker
+                <TagsField
                   id="genres"
+                  noun="genre"
+                  suggestions={GENRES}
                   value={field.value ?? []}
                   onChange={field.onChange}
                   invalid={Boolean(errors.genres)}
@@ -333,8 +342,10 @@ export function FilmForm({
               control={control}
               name="languages"
               render={({ field }) => (
-                <LanguagesField
+                <TagsField
                   id="languages"
+                  noun="language"
+                  suggestions={COMMON_LANGUAGES}
                   value={field.value ?? []}
                   onChange={field.onChange}
                   invalid={Boolean(errors.languages)}
