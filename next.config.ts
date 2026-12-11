@@ -21,7 +21,8 @@ const toolbar = (...hosts: string[]) =>
 // Where the pages may load from. Scripts allow inline code because Next.js bootstraps each page
 // inline; nonces would force every page to render per request and lose the static shells.
 // Mux serves the stream, the DRM licence and the storyboards; litix.io is Mux's playback
-// analytics; storage.googleapis.com receives the console's video uploads.
+// analytics; storage.googleapis.com receives the console's video uploads, api.cloudinary.com its
+// poster uploads (res.cloudinary.com, in the image hosts, then serves them).
 // The API's websocket carries the rooms' chat; LiveKit Cloud carries suite voice (its audio
 // itself goes over WebRTC, which the policy doesn't govern). Google's sign-in loads its script
 // from accounts.google.com/gsi; its popup is a window of its own, outside the policy.
@@ -41,6 +42,8 @@ const contentSecurityPolicy = [
     // Suite voice: LiveKit's signalling and its region lookup
     "wss://*.livekit.cloud https://*.livekit.cloud",
     "https://*.mux.com https://*.litix.io https://storage.googleapis.com",
+    // Poster uploads go straight from the console to Cloudinary, with the API's signed fields
+    "https://api.cloudinary.com",
     GOOGLE_SIGN_IN,
     // Error reports, to Sentry's EU region
     "https://*.ingest.de.sentry.io",
