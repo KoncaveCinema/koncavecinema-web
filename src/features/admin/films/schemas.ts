@@ -33,93 +33,102 @@ export const CREW_ROLES = [
   "Composer",
 ] as const;
 
-export const filmSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(2, "Give the film's title (at least 2 characters).")
-    .max(255, "Keep the title under 255 characters."),
-  synopsis: z.string().trim().min(10, "Write a synopsis of at least 10 characters."),
-  durationMinutes: z.coerce
-    .number<string | number>()
-    .int("Whole minutes only.")
-    .min(1, "The runtime must be at least a minute.")
-    .max(360, "The runtime can be at most 360 minutes."),
-  ageRating: z.enum(AGE_RATINGS, { error: "Choose the NFVCB rating." }),
-  producerName: z
-    .string()
-    .trim()
-    .min(1, "Name the producer or production company.")
-    .max(255, "Keep it under 255 characters."),
-  // Empty: the default share. The allowed range is a finance setting the API checks; 50 to 95
-  // is its hard limit
-  producerRevenueSplit: z
-    .union([
-      z.literal("").transform(() => undefined),
-      z.coerce
-        .number<string | number>()
-        .min(50, "The producer's share is between 50% and 95%.")
-        .max(95, "The producer's share is between 50% and 95%.")
-        .refine(
-          (share) => /^\d+(\.\d{1,2})?$/.test(String(share)),
-          "Use at most 2 decimal places.",
-        ),
-    ])
-    .optional(),
-  watermarkMode: z.enum(WATERMARK_MODES),
-  // Film details: all optional, as the API's CreateMovieDto takes them
-  tagline: z.string().trim().max(150, "Keep the tagline to 150 characters."),
-  // Empty: not set
-  releaseYear: z
-    .union([
-      z.literal("").transform(() => null),
-      z.coerce
-        .number<string | number>()
-        .int("A year, like 2026.")
-        .min(1900, `A year from 1900 to ${LATEST_YEAR}.`)
-        .max(LATEST_YEAR, `A year from 1900 to ${LATEST_YEAR}.`),
-    ])
-    .nullable(),
-  // Any text, as the API takes it since b6be2c6; the 19 common ones are suggestions only
-  genres: z
-    .array(z.string().trim().min(2, "At least 2 characters.").max(40, "At most 40 characters."))
-    .max(5, "Add up to 5 genres.")
-    .refine(
-      (genres) => new Set(genres.map((genre) => genre.toLowerCase())).size === genres.length,
-      "Each genre may appear once.",
-    ),
-  languages: z
-    .array(z.string().trim().min(2, "At least 2 characters.").max(40, "At most 40 characters."))
-    .max(5, "Add up to 5 languages."),
-  cast: z
-    .array(
-      z.object({
-        name: z
-          .string()
-          .trim()
-          .min(1, "Give the name, or remove the row.")
-          .max(100, "At most 100 characters."),
-        part: z.string().trim().max(100, "At most 100 characters."),
-      }),
-    )
-    .max(MAX_CAST, `Up to ${MAX_CAST} cast members.`),
-  crew: z
-    .array(
-      z.object({
-        role: z
-          .string()
-          .trim()
-          .min(1, "Give the role, e.g. Director.")
-          .max(60, "At most 60 characters."),
-        name: z
-          .string()
-          .trim()
-          .min(1, "Give the name, or remove the row.")
-          .max(100, "At most 100 characters."),
-      }),
-    )
-    .max(MAX_CREW, `Up to ${MAX_CREW} crew credits.`),
-});
+/** Neither a producer nor a distributor */
+export const NEEDS_A_SOURCE = "Add the producer, the distributor, or both.";
+
+export const filmSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(2, "Give the film's title (at least 2 characters).")
+      .max(255, "Keep the title under 255 characters."),
+    synopsis: z.string().trim().min(10, "Write a synopsis of at least 10 characters."),
+    durationMinutes: z.coerce
+      .number<string | number>()
+      .int("Whole minutes only.")
+      .min(1, "The runtime must be at least a minute.")
+      .max(360, "The runtime can be at most 360 minutes."),
+    ageRating: z.enum(AGE_RATINGS, { error: "Choose the NFVCB rating." }),
+    // Who brought the film: at least one of the two (checked below), either may be empty
+    producerName: z.string().trim().max(255, "Keep it under 255 characters."),
+    distributorName: z.string().trim().max(255, "Keep it under 255 characters."),
+    // Empty: the default share. The allowed range is a finance setting the API checks; 50 to 95
+    // is its hard limit
+    producerRevenueSplit: z
+      .union([
+        z.literal("").transform(() => undefined),
+        z.coerce
+          .number<string | number>()
+          .min(50, "The producer's share is between 50% and 95%.")
+          .max(95, "The producer's share is between 50% and 95%.")
+          .refine(
+            (share) => /^\d+(\.\d{1,2})?$/.test(String(share)),
+            "Use at most 2 decimal places.",
+          ),
+      ])
+      .optional(),
+    watermarkMode: z.enum(WATERMARK_MODES),
+    // Film details: all optional, as the API's CreateMovieDto takes them
+    tagline: z.string().trim().max(150, "Keep the tagline to 150 characters."),
+    // Empty: not set
+    releaseYear: z
+      .union([
+        z.literal("").transform(() => null),
+        z.coerce
+          .number<string | number>()
+          .int("A year, like 2026.")
+          .min(1900, `A year from 1900 to ${LATEST_YEAR}.`)
+          .max(LATEST_YEAR, `A year from 1900 to ${LATEST_YEAR}.`),
+      ])
+      .nullable(),
+    // Any text, as the API takes it since b6be2c6; the 19 common ones are suggestions only
+    genres: z
+      .array(z.string().trim().min(2, "At least 2 characters.").max(40, "At most 40 characters."))
+      .max(5, "Add up to 5 genres.")
+      .refine(
+        (genres) => new Set(genres.map((genre) => genre.toLowerCase())).size === genres.length,
+        "Each genre may appear once.",
+      ),
+    languages: z
+      .array(z.string().trim().min(2, "At least 2 characters.").max(40, "At most 40 characters."))
+      .max(5, "Add up to 5 languages."),
+    cast: z
+      .array(
+        z.object({
+          name: z
+            .string()
+            .trim()
+            .min(1, "Give the name, or remove the row.")
+            .max(100, "At most 100 characters."),
+          part: z.string().trim().max(100, "At most 100 characters."),
+        }),
+      )
+      .max(MAX_CAST, `Up to ${MAX_CAST} cast members.`),
+    crew: z
+      .array(
+        z.object({
+          role: z
+            .string()
+            .trim()
+            .min(1, "Give the role, e.g. Director.")
+            .max(60, "At most 60 characters."),
+          name: z
+            .string()
+            .trim()
+            .min(1, "Give the name, or remove the row.")
+            .max(100, "At most 100 characters."),
+        }),
+      )
+      .max(MAX_CREW, `Up to ${MAX_CREW} crew credits.`),
+  })
+  // Every film has a producer, a distributor, or both: said under both fields
+  .superRefine((film, context) => {
+    if (film.producerName || film.distributorName) return;
+    for (const path of ["producerName", "distributorName"]) {
+      context.addIssue({ code: "custom", path: [path], message: NEEDS_A_SOURCE });
+    }
+  });
 
 export type FilmValues = z.infer<typeof filmSchema>;
 /** What the form holds while typing (number fields arrive as text) */
@@ -132,7 +141,9 @@ function asInput(values: FilmValues): Required<FilmInput> {
     synopsis: values.synopsis,
     durationMinutes: values.durationMinutes,
     ageRating: values.ageRating,
-    producerName: values.producerName,
+    // An empty string is refused: an emptied one is null
+    producerName: values.producerName || null,
+    distributorName: values.distributorName || null,
     // Undefined (empty) is left out of the request by the JSON body
     producerRevenueSplit: values.producerRevenueSplit as number,
     watermarkMode: values.watermarkMode,
@@ -157,9 +168,21 @@ export function toFilmInput(values: FilmValues, initial: FilmValues): FilmUpdate
 export function toFilmInput(values: FilmValues, initial?: FilmValues): FilmInput | FilmUpdate {
   const input = asInput(values);
   if (!initial) {
-    const { tagline, releaseYear, genres, languages, cast, crew, ...rest } = input;
+    const {
+      producerName,
+      distributorName,
+      tagline,
+      releaseYear,
+      genres,
+      languages,
+      cast,
+      crew,
+      ...rest
+    } = input;
     return {
       ...rest,
+      ...(producerName !== null && { producerName }),
+      ...(distributorName !== null && { distributorName }),
       ...(tagline !== null && { tagline }),
       ...(releaseYear !== null && { releaseYear }),
       ...(genres.length > 0 && { genres }),
@@ -244,7 +267,7 @@ export function parseCrew(text: string): PastedCredits<{ role: string; name: str
 
 /** The form's fields the API names at the start of its messages, e.g. "cast.3.name must be…" */
 const API_FIELD =
-  /^(title|synopsis|durationMinutes|ageRating|producerName|producerRevenueSplit|watermarkMode|tagline|releaseYear|genres|languages|cast\.\d+\.(?:name|part)|crew\.\d+\.(?:role|name)|cast|crew)\b/;
+  /^(title|synopsis|durationMinutes|ageRating|producerName|distributorName|producerRevenueSplit|watermarkMode|tagline|releaseYear|genres|languages|cast\.\d+\.(?:name|part)|crew\.\d+\.(?:role|name)|cast|crew)\b/;
 
 /**
  * A VALIDATION_FAILED reply's messages, sorted: those that name a field go under it, the rest
@@ -259,7 +282,14 @@ export function apiFieldErrors(messages: string[]): {
   for (const message of messages) {
     const field =
       message.match(API_FIELD)?.[1] ??
-      (/\bgenre/i.test(message) ? "genres" : /\blanguage/i.test(message) ? "languages" : null);
+      // "Give the film's producer, its distributor, or both." names no field: the producer's
+      (/\bproducer\b.*\bdistributor\b/i.test(message)
+        ? "producerName"
+        : /\bgenre/i.test(message)
+          ? "genres"
+          : /\blanguage/i.test(message)
+            ? "languages"
+            : null);
     if (field) fields.push({ field, message });
     else other.push(message);
   }

@@ -42,7 +42,9 @@ export async function HomeStructuredData() {
           image: absoluteUrl(film.posterPortrait),
           duration: `PT${film.durationMinutes}M`,
           contentRating: `NFVCB ${ratingLabel(film.ageRating)}`,
-          productionCompany: { "@type": "Organization", name: film.producerName },
+          ...(film.producerName && {
+            productionCompany: { "@type": "Organization", name: film.producerName },
+          }),
         },
         ...(price && {
           offers: {

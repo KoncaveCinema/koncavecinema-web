@@ -110,7 +110,8 @@ export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) 
       term: "Classification",
       detail: `${ratingLabel(film.ageRating)} · ${ratingDescription(film.ageRating)}`,
     },
-    { term: "Produced by", detail: film.producerName },
+    ...(film.producerName ? [{ term: "Produced by", detail: film.producerName }] : []),
+    ...(film.distributorName ? [{ term: "Distributed by", detail: film.distributorName }] : []),
     ...(film.genres.length ? [{ term: "Genres", detail: film.genres.join(", ") }] : []),
     ...(film.languages.length ? [{ term: "Languages", detail: film.languages.join(", ") }] : []),
     {

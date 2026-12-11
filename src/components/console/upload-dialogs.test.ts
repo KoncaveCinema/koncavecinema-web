@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { croppedInFrame, formatBytes, formatLength, imageTooSmall } from "./upload-dialogs";
+import { belowRecommended, croppedInFrame, formatBytes, formatLength } from "./upload-dialogs";
 
 describe("upload dialogs", () => {
-  it("refuse an image smaller than its frame needs, in its own pixels", () => {
+  it("warn about an image smaller than its frame recommends, without refusing it", () => {
     const landscape = { width: 1920, height: 1080 };
-    expect(imageTooSmall({ width: 1920, height: 1080 }, landscape)).toBeNull();
-    expect(imageTooSmall({ width: 3840, height: 2160 }, landscape)).toBeNull();
-    expect(imageTooSmall({ width: 1280, height: 720 }, landscape)).toBe(
-      "This image is 1280 × 720. It needs to be at least 1920 × 1080.",
+    expect(belowRecommended({ width: 1920, height: 1080 }, landscape)).toBeNull();
+    expect(belowRecommended({ width: 3840, height: 2160 }, landscape)).toBeNull();
+    expect(belowRecommended({ width: 1280, height: 720 }, landscape)).toBe(
+      "This image is 1280 × 720, smaller than the recommended 1920 × 1080, so it may look soft on large screens. You can still upload it.",
     );
     // Wide enough but too short still falls short
-    expect(imageTooSmall({ width: 2400, height: 1000 }, landscape)).not.toBeNull();
+    expect(belowRecommended({ width: 2400, height: 1000 }, landscape)).not.toBeNull();
   });
 
   it("warn when an image's shape is more than 6% off its frame", () => {

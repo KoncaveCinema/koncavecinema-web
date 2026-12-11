@@ -40,7 +40,9 @@ export const adminFilmListItemSchema = z.object({
   id: z.string(),
   title: z.string(),
   slug: z.string(),
-  producerName: z.string(),
+  // At least one of the two; either may be null. Missing on an API without distributors yet
+  producerName: z.string().nullable(),
+  distributorName: z.string().nullable().default(null),
   status: filmStatusSchema,
   posterPortrait: z.string().nullable(),
   certified: z.boolean(),
@@ -84,7 +86,9 @@ export const adminFilmSchema = z.object({
   watermarkMode: watermarkModeSchema,
   posterLandscape: z.string(),
   posterPortrait: z.string(),
-  producerName: z.string(),
+  // At least one of the two; either may be null. Missing on an API without distributors yet
+  producerName: z.string().nullable(),
+  distributorName: z.string().nullable().default(null),
   // A decimal in the database: a number in the spec, a string from older builds
   producerRevenueSplit: z.union([z.number(), z.string()]).transform(Number),
   /** When it was announced as coming soon; null for a draft never announced */
@@ -146,7 +150,9 @@ export interface FilmInput {
   synopsis: string;
   durationMinutes: number;
   ageRating: z.infer<typeof ageRatingSchema>;
-  producerName: string;
+  /** At least one of the two; null clears one (an empty string is refused) */
+  producerName?: string | null;
+  distributorName?: string | null;
   producerRevenueSplit?: number;
   watermarkMode?: WatermarkMode;
   /** null clears it; an empty string is refused */

@@ -18,22 +18,23 @@ const SLOTS: {
   kind: PosterKind;
   label: string;
   ratio: number;
-  minSize: PixelSize;
+  /** Recommended, not required: a smaller image gets a warning and still uploads */
+  recommendedSize: PixelSize;
   hint: string;
 }[] = [
   {
     kind: "POSTER_LANDSCAPE",
-    label: "Landscape",
+    label: "Landscape (required)",
     ratio: 16 / 9,
-    minSize: { width: 1920, height: 1080 },
-    hint: "16:9, at least 1920 × 1080. The hero, the film page and the watch room.",
+    recommendedSize: { width: 1920, height: 1080 },
+    hint: "16:9, ideally 1920 × 1080 or larger. The hero, the film page and the watch room.",
   },
   {
     kind: "POSTER_PORTRAIT",
-    label: "Portrait",
+    label: "Portrait (optional)",
     ratio: 2 / 3,
-    minSize: { width: 1000, height: 1500 },
-    hint: "2:3, at least 1000 × 1500. Film cards and phones.",
+    recommendedSize: { width: 1000, height: 1500 },
+    hint: "2:3, ideally 1000 × 1500 or larger. Film cards and phones; without it they use the landscape poster.",
   },
 ];
 
@@ -99,7 +100,7 @@ function PosterSlot({ film, slot }: { film: AdminFilm; slot: (typeof SLOTS)[numb
         title={`${current ? "Replace" : "Upload"} the ${slot.label.toLowerCase()} poster`}
         description={slot.hint}
         ratio={slot.ratio}
-        minSize={slot.minSize}
+        recommendedSize={slot.recommendedSize}
         accept={POSTER_RULES.types.join(",")}
         check={(file) => posterProblem(file)}
         onUpload={async (file, onProgress) => {
@@ -115,7 +116,11 @@ function PosterSlot({ film, slot }: { film: AdminFilm; slot: (typeof SLOTS)[numb
 /** The film's two posters, each uploaded straight to the image host. */
 export function PostersPanel({ film }: { film: AdminFilm }) {
   return (
-    <Panel id="posters" title="Posters" description="Both are needed before the film goes on sale.">
+    <Panel
+      id="posters"
+      title="Posters"
+      description="The landscape poster is needed before the film is announced or published. The portrait is optional."
+    >
       <div className="grid gap-8 sm:grid-cols-[minmax(0,1fr)_14rem]">
         {SLOTS.map((slot) => (
           <PosterSlot key={slot.kind} film={film} slot={slot} />

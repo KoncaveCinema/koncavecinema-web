@@ -30,6 +30,7 @@ function filmFields(movie: MovieListItem | MovieDetail): FilmFields {
     durationMinutes: movie.durationMinutes,
     ageRating: movie.ageRating,
     producerName: movie.producerName,
+    distributorName: movie.distributorName,
     status: movie.status,
     trailerUrl: movie.trailerStreamUrl || null,
     tagline: movie.tagline,

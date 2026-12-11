@@ -26,7 +26,9 @@ export interface CatalogFilm {
   synopsis: string;
   durationMinutes: number;
   ageRating: AgeRating;
-  producerName: string;
+  /** Who brought the film: at least one of the two, either may be null */
+  producerName: string | null;
+  distributorName: string | null;
   status: PublicFilmStatus;
   trailerUrl: string | null;
   /** A one-line hook, or null */
