@@ -201,7 +201,8 @@ const CAST_LINE_LIMIT = { name: 100, part: 100 };
 export function parseCast(text: string): PastedCredits<{ name: string; part: string }> {
   const result: PastedCredits<{ name: string; part: string }> = { rows: [], problems: [] };
   for (const { line, text: entry } of pastedLines(text)) {
-    const [name = "", ...rest] = entry.split(/\s+[-–—]\s+/);
+    // A dash with nothing after it ("Name -") means no part
+    const [name = "", ...rest] = entry.replace(/\s+[-–—]$/, "").split(/\s+[-–—]\s+/);
     const part = rest.join(" - ").trim();
     if (!name.trim() || name.length > CAST_LINE_LIMIT.name || part.length > CAST_LINE_LIMIT.part) {
       result.problems.push({ line, text: entry });

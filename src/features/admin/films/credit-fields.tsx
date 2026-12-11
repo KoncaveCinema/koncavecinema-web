@@ -402,11 +402,9 @@ export function CastFields({
         <PasteCredits
           noun="cast member"
           format="Name - Part"
-          example={[
-            "Henry Coxe - English documentary photographer (lead)",
-            "Ini Dima-Okojie - Female lead",
-            "Nkem Owoh",
-          ].join("\n")}
+          example={["John Doe - Lead role", "Jane Smith - Supporting role", "Alex Johnson"].join(
+            "\n",
+          )}
           parse={parseCast}
           describe={(row) => ({ primary: row.name, secondary: row.part || undefined })}
           max={MAX_CAST}
@@ -518,9 +516,9 @@ export function CrewFields({
           noun="crew credit"
           format="Role: Name"
           example={[
-            "Director: Ifan Ifeanyi Michael",
-            "Producer: Kelechi Freeman Ukadike, Melvin Oduah",
-            "Composer: Kulanen Ikyo",
+            "Director: John Doe",
+            "Producer: Jane Smith, Alex Johnson",
+            "Composer: Sam Taylor",
           ].join("\n")}
           parse={parseCrew}
           describe={(row) => ({ primary: row.name, secondary: row.role })}

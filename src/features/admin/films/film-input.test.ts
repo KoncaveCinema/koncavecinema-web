@@ -114,6 +114,7 @@ describe("pasting a list", () => {
         "Ini Dima-Okojie - Female lead",
         "",
         "Nkem Owoh",
+        "Christian Peters - ",
       ].join("\n"),
     );
     expect(problems).toEqual([]);
@@ -121,6 +122,8 @@ describe("pasting a list", () => {
       { name: "Henry Coxe", part: "English documentary photographer (lead)" },
       { name: "Ini Dima-Okojie", part: "Female lead" },
       { name: "Nkem Owoh", part: "" },
+      // A trailing dash with no part
+      { name: "Christian Peters", part: "" },
     ]);
   });
 
