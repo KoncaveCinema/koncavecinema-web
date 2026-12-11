@@ -45,7 +45,7 @@ const ASKABLE: TicketDetail["status"][] = ["CONFIRMED", "CHECKED_IN", "CANCELLED
 
 function optional(rule: LinkRule) {
   return rule === "optional" ? (
-    <span className="ml-1.5 font-normal text-white/45">(optional)</span>
+    <span className="ml-1.5 font-normal text-white/55">(optional)</span>
   ) : null;
 }
 
@@ -245,7 +245,7 @@ export function RequestForm({ categories }: { categories: SupportCategoryInfo[] 
             />
             <div className="mt-1.5 flex justify-between gap-4">
               <FieldError message={errors.message?.message} />
-              <p id="support-message-count" className="ml-auto text-xs text-white/40 tabular-nums">
+              <p id="support-message-count" className="ml-auto text-xs text-white/55 tabular-nums">
                 {message.length.toLocaleString("en-GB")} / {MESSAGE_MAX.toLocaleString("en-GB")}
               </p>
             </div>

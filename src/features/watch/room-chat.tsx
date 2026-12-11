@@ -284,7 +284,7 @@ function MessageList({ ticketId }: { ticketId: string }) {
           </li>
         ))}
         {messages.length === 0 && outbox.length === 0 && status === "open" && (
-          <li className="py-6 text-center text-white/40">No messages yet. Say hello.</li>
+          <li className="py-6 text-center text-white/55">No messages yet. Say hello.</li>
         )}
       </ol>
       {unseen && (
@@ -413,7 +413,7 @@ export function RoomChat({
               </Button>
             </form>
             {(blocked || draft.length > MESSAGE_MAX_LENGTH - 40) && (
-              <p className={cn("text-xs", blocked || tooLong ? "text-[#ff5a63]" : "text-white/45")}>
+              <p className={cn("text-xs", blocked || tooLong ? "text-[#ff5a63]" : "text-white/55")}>
                 {blocked
                   ? "Links and phone numbers are removed, which left nothing to send."
                   : `${draft.length} / ${MESSAGE_MAX_LENGTH}`}

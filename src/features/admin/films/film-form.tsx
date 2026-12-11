@@ -69,7 +69,7 @@ function Field({
       {error ? (
         <FieldError message={error} />
       ) : (
-        hint && <p className="mt-1.5 text-xs text-white/45">{hint}</p>
+        hint && <p className="mt-1.5 text-xs text-white/55">{hint}</p>
       )}
     </div>
   );

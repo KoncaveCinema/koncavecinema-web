@@ -43,7 +43,7 @@ export function BookingSteps({
                   ? "bg-brand text-brand-foreground"
                   : isDone
                     ? "bg-lobby/15 text-lobby"
-                    : "bg-white/6 text-white/40",
+                    : "bg-white/6 text-white/55",
               )}
             >
               {isDone ? <Check className="size-3.5" /> : index + 1}
@@ -51,7 +51,7 @@ export function BookingSteps({
             <span
               className={cn(
                 "text-xs font-semibold whitespace-nowrap",
-                isCurrent ? "text-foreground" : isDone ? "text-white/65" : "text-white/35",
+                isCurrent ? "text-foreground" : isDone ? "text-white/65" : "text-white/55",
               )}
             >
               {STEP_LABELS[step]}

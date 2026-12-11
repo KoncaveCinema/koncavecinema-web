@@ -254,7 +254,7 @@ export function SidebarNav({
                 <div className="relative mb-2.5 flex h-5 items-center px-3.5">
                   <Fade
                     shown={!collapsed}
-                    className="text-[0.68rem] font-bold tracking-[0.22em] text-white/40 uppercase"
+                    className="text-[0.68rem] font-bold tracking-[0.22em] text-white/55 uppercase"
                   >
                     {section.title}
                   </Fade>

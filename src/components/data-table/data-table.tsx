@@ -170,7 +170,7 @@ export function DataTable<Row>({
       aria-controls={`more-${key}`}
       aria-label={open.has(key) ? "Hide details" : "Show details"}
       onClick={() => toggle(key)}
-      className="grid size-7 place-items-center rounded-md text-white/40 transition-colors hover:bg-white/6 hover:text-foreground"
+      className="grid size-7 place-items-center rounded-md text-white/55 transition-colors hover:bg-white/6 hover:text-foreground"
     >
       <ChevronRight
         aria-hidden="true"
@@ -201,7 +201,7 @@ export function DataTable<Row>({
                   .filter((column) => !column.hideOnMobile)
                   .map((column) => (
                     <div key={column.id} className="min-w-0">
-                      <dt className="text-[0.7rem] text-white/40">{column.header}</dt>
+                      <dt className="text-[0.7rem] text-white/55">{column.header}</dt>
                       <dd className="mt-0.5 truncate text-sm">{column.cell(row)}</dd>
                     </div>
                   ))}
@@ -298,7 +298,7 @@ function HeaderRow<Row>({
         <TableHead
           key={column.id}
           scope="col"
-          className={cn(cellClass(column), "text-xs text-white/45")}
+          className={cn(cellClass(column), "text-xs text-white/55")}
         >
           {column.header}
         </TableHead>

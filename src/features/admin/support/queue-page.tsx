@@ -44,9 +44,9 @@ const COLUMNS: Column<StaffSupportListItem>[] = [
           )}
           <span className="truncate font-semibold">{request.subject}</span>
         </span>
-        <span className="block truncate text-xs font-normal text-white/45">
+        <span className="block truncate text-xs font-normal text-white/55">
           <span className="font-mono">{request.reference}</span> · {request.categoryLabel}
-          {request.awaitingStaff && <span className="text-brand"> · Needs a reply</span>}
+          {request.awaitingStaff && <span className="text-brand-text"> · Needs a reply</span>}
         </span>
       </span>
     ),
@@ -59,7 +59,7 @@ const COLUMNS: Column<StaffSupportListItem>[] = [
         <span className="block truncate">
           {request.member.publicScreenAlias ?? "No screen alias"}
         </span>
-        <span className="block truncate text-xs text-white/45">{request.member.email}</span>
+        <span className="block truncate text-xs text-white/55">{request.member.email}</span>
       </span>
     ),
   },
@@ -85,7 +85,7 @@ const COLUMNS: Column<StaffSupportListItem>[] = [
       request.assignee ? (
         <span className="truncate text-white/70">{request.assignee.email}</span>
       ) : (
-        <span className="text-white/35">Nobody</span>
+        <span className="text-white/55">Nobody</span>
       ),
   },
   {

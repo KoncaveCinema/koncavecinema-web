@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 const eyebrow =
-  "flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand uppercase";
+  "flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand-text uppercase";
 
 /**
  * A premiere further out: the still with its opening date as a ribbon. An announced film has no

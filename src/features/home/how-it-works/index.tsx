@@ -64,9 +64,9 @@ export function HowItWorks() {
               <li
                 key={step.title}
                 data-step-marker
-                className="group/marker flex items-baseline gap-4 border-b border-white/6 py-3 text-white/70 transition-colors duration-500 in-data-spy:text-white/35 data-current:text-white"
+                className="group/marker flex items-baseline gap-4 border-b border-white/6 py-3 text-white/70 transition-colors duration-500 in-data-spy:text-white/55 data-current:text-white"
               >
-                <span className="w-6 font-display text-xs font-black tabular-nums transition-colors duration-500 group-data-current/marker:text-brand">
+                <span className="w-6 font-display text-xs font-black tabular-nums transition-colors duration-500 group-data-current/marker:text-brand-text">
                   {stepNumber(index)}
                 </span>
                 <span className="text-sm font-semibold">{step.title}</span>
@@ -101,11 +101,11 @@ export function HowItWorks() {
               data-step
               className="group/step relative grid grid-cols-[2.75rem_1fr] gap-5 pb-10 last:pb-0 sm:gap-7 lg:min-h-[46vh] lg:items-center lg:pb-0 lg:last:min-h-0 lg:last:pt-16"
             >
-              <span className="relative z-10 grid size-11 place-items-center self-start rounded-full border border-brand/60 bg-black font-display text-sm font-black text-brand shadow-[0_0_0_6px_#000,0_0_30px_-4px_rgb(214_2_17/0.7)] transition-[scale,color,border-color,box-shadow] duration-500 ease-cinema group-data-current/step:scale-110 group-data-current/step:border-brand group-data-current/step:text-brand group-data-current/step:shadow-[0_0_0_6px_#000,0_0_34px_-2px_rgb(214_2_17/0.8)] in-data-spy:border-white/15 in-data-spy:text-white/40 in-data-spy:shadow-[0_0_0_6px_#000] lg:self-center">
+              <span className="relative z-10 grid size-11 place-items-center self-start rounded-full border border-brand/60 bg-black font-display text-sm font-black text-brand-text shadow-[0_0_0_6px_#000,0_0_30px_-4px_rgb(214_2_17/0.7)] transition-[scale,color,border-color,box-shadow] duration-500 ease-cinema group-data-current/step:scale-110 group-data-current/step:border-brand group-data-current/step:text-brand-text group-data-current/step:shadow-[0_0_0_6px_#000,0_0_34px_-2px_rgb(214_2_17/0.8)] in-data-spy:border-white/15 in-data-spy:text-white/55 in-data-spy:shadow-[0_0_0_6px_#000] lg:self-center">
                 {stepNumber(index)}
               </span>
               <div className="space-y-4 rounded-3xl border border-white/8 bg-white/2 p-6 transition-[opacity,border-color,background-color] duration-500 ease-cinema group-data-current/step:border-brand/25 group-data-current/step:bg-white/4 group-data-current/step:opacity-100 in-data-spy:opacity-50 sm:p-8">
-                <p className="text-[0.68rem] font-bold tracking-[0.28em] text-white/45 uppercase">
+                <p className="text-[0.68rem] font-bold tracking-[0.28em] text-white/55 uppercase">
                   {step.moment}
                 </p>
                 <h3 className="font-display text-2xl font-extrabold sm:text-3xl">{step.title}</h3>

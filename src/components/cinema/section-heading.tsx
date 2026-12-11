@@ -31,7 +31,7 @@ export function SectionHeading({
       )}
     >
       <div className={cn("max-w-2xl reveal space-y-3", align === "center" && "mx-auto")}>
-        <p className="flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand uppercase">
+        <p className="flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand-text uppercase">
           <span aria-hidden="true" className="h-px w-6 bg-brand" />
           {eyebrow}
         </p>

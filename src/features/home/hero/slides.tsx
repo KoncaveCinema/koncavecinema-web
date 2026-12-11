@@ -114,7 +114,7 @@ export function EmptyHero() {
   return (
     <HeroStage image="/placeholder/scene-aisle.jpg" priority>
       <div className="max-w-xl">
-        <p className="animate-rise text-[0.7rem] font-bold tracking-[0.36em] text-brand uppercase">
+        <p className="animate-rise text-[0.7rem] font-bold tracking-[0.36em] text-brand-text uppercase">
           Koncave Cinema
         </p>
         <h1

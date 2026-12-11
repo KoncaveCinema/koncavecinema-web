@@ -86,7 +86,7 @@ export function SupportRequestsPage() {
                   </span>
                   <ChevronRight
                     aria-hidden="true"
-                    className="size-4 shrink-0 text-white/40 transition-transform group-hover:translate-x-0.5"
+                    className="size-4 shrink-0 text-white/55 transition-transform group-hover:translate-x-0.5"
                   />
                 </Link>
               </li>

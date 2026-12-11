@@ -56,7 +56,7 @@ export function PageHero({
       <FilmGrain className="-z-10" />
 
       <div className="relative z-10 mx-auto w-full max-w-3xl text-center">
-        <p className="flex items-center justify-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand uppercase">
+        <p className="flex items-center justify-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand-text uppercase">
           <span aria-hidden="true" className="h-px w-6 bg-brand" />
           {eyebrow}
           <span aria-hidden="true" className="h-px w-6 bg-brand" />

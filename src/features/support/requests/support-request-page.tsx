@@ -42,7 +42,7 @@ function About({ request, timeZone }: { request: MemberSupportRequest; timeZone?
       <dl className="space-y-4 text-sm">
         {pass && (
           <div>
-            <dt className="text-xs text-white/45">Pass</dt>
+            <dt className="text-xs text-white/55">Pass</dt>
             <dd className="mt-1">
               <Link
                 href={`/dashboard/tickets/${pass.id}`}
@@ -53,19 +53,19 @@ function About({ request, timeZone }: { request: MemberSupportRequest; timeZone?
               <span className="block text-white/60">
                 {formatMoment(pass.startTime, timeZone)} · {roomName(pass.tier)}
               </span>
-              <span className="block font-mono text-xs text-white/45">{pass.seatIdentifier}</span>
+              <span className="block font-mono text-xs text-white/55">{pass.seatIdentifier}</span>
             </dd>
           </div>
         )}
         {paymentReference && (
           <div>
-            <dt className="text-xs text-white/45">Payment reference</dt>
+            <dt className="text-xs text-white/55">Payment reference</dt>
             <dd className="mt-1 font-mono text-xs break-all">{paymentReference}</dd>
           </div>
         )}
         {targetShowtime && (
           <div>
-            <dt className="text-xs text-white/45">Showtime you asked for</dt>
+            <dt className="text-xs text-white/55">Showtime you asked for</dt>
             <dd className="mt-1">
               {targetShowtime.movieTitle}
               <span className="block text-white/60">
@@ -103,7 +103,7 @@ export function Conversation({
             >
               <header className="flex flex-wrap items-baseline gap-x-2 text-xs">
                 <span className="font-semibold">{mine ? "You" : SUPPORT_NAME}</span>
-                <time dateTime={message.createdAt} className="text-white/45">
+                <time dateTime={message.createdAt} className="text-white/55">
                   {formatMoment(message.createdAt, timeZone)}
                 </time>
               </header>

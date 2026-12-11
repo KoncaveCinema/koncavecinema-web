@@ -107,7 +107,7 @@ export function StaffPage() {
             {formatLagosDateTime(member.lastSignInAt)}
           </span>
         ) : (
-          <span className="text-white/35">Not yet</span>
+          <span className="text-white/55">Not yet</span>
         ),
     },
     {

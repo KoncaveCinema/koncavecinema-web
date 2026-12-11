@@ -114,7 +114,7 @@ export function ScreenAliasForm({
           </Button>
         </div>
         <FieldError message={errors.publicScreenAlias?.message} />
-        <p id={`${id}-help`} className="mt-2 text-xs text-white/45">
+        <p id={`${id}-help`} className="mt-2 text-xs text-white/55">
           {help} 3 to 25 letters, numbers, underscores or hyphens.{" "}
           {locked && changeableAt
             ? `You can change it again on ${formatLagosDate(changeableAt)}.`

@@ -169,7 +169,7 @@ export function BottomTabs({
                   {extra.map((section, index) => (
                     <div key={section.title ?? index}>
                       {section.title && (
-                        <p className="mb-1 px-2.5 text-[0.65rem] font-semibold tracking-[0.18em] text-white/35 uppercase">
+                        <p className="mb-1 px-2.5 text-[0.65rem] font-semibold tracking-[0.18em] text-white/55 uppercase">
                           {section.title}
                         </p>
                       )}

@@ -12,7 +12,7 @@ const ARTICLE_ID = "legal-document";
 const TOC_ID = "legal-contents";
 
 const eyebrow =
-  "flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand uppercase";
+  "flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand-text uppercase";
 
 function Contents({ toc, id }: { toc: TocItem[]; id?: string }) {
   return (
@@ -29,7 +29,7 @@ function Contents({ toc, id }: { toc: TocItem[]; id?: string }) {
             href={`#${item.id}`}
             className="flex gap-3 py-1.5 pl-4 text-[0.8rem] leading-snug text-muted-foreground transition-colors hover:text-foreground data-current:text-foreground"
           >
-            <span className="font-display text-[0.7rem] text-white/30 tabular-nums in-data-current:text-brand">
+            <span className="font-display text-[0.7rem] text-white/55 tabular-nums in-data-current:text-brand-text">
               {String(index + 1).padStart(2, "0")}
             </span>
             {item.title}
@@ -108,11 +108,11 @@ export function LegalPageShell({
               className="sticky top-28 scrollbar-none max-h-[calc(100svh-8rem)] space-y-10 overflow-y-auto pb-6"
             >
               <nav aria-label="On this page">
-                <p className={cn(eyebrow, "mb-4 text-white/40")}>On this page</p>
+                <p className={cn(eyebrow, "mb-4 text-white/55")}>On this page</p>
                 <Contents toc={toc} id={TOC_ID} />
               </nav>
               <nav aria-label="Other policies">
-                <p className={cn(eyebrow, "mb-3 text-white/40")}>Other policies</p>
+                <p className={cn(eyebrow, "mb-3 text-white/55")}>Other policies</p>
                 <ul className="space-y-1">
                   {others.map((doc) => (
                     <li key={doc.href}>
@@ -130,7 +130,7 @@ export function LegalPageShell({
           </aside>
 
           <div className="min-w-0">
-            <p className={cn(eyebrow, "mb-5 text-white/40")}>In short</p>
+            <p className={cn(eyebrow, "mb-5 text-white/55")}>In short</p>
             <article id={ARTICLE_ID} className="legal-prose">
               {children}
             </article>
@@ -142,7 +142,7 @@ export function LegalPageShell({
               </p>
               <Link
                 href="/contact"
-                className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-text hover:underline"
               >
                 Contact us
                 <ArrowRight className="size-4" />

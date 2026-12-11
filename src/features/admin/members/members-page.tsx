@@ -31,7 +31,7 @@ const COLUMNS: Column<AdminMemberListItem>[] = [
     cell: (member) => (
       <span className="min-w-0">
         <span className="block truncate">{member.email}</span>
-        <span className="block truncate text-xs font-normal text-white/45">
+        <span className="block truncate text-xs font-normal text-white/55">
           {member.publicScreenAlias ?? "No screen alias yet"}
         </span>
       </span>
@@ -51,7 +51,7 @@ const COLUMNS: Column<AdminMemberListItem>[] = [
           <BadgeCheck aria-hidden="true" className="size-4" /> Verified
         </span>
       ) : (
-        <span className="text-white/40">Not verified</span>
+        <span className="text-white/55">Not verified</span>
       ),
   },
   { id: "passes", header: "Passes", align: "end", cell: (member) => member.passes },
@@ -65,7 +65,7 @@ const COLUMNS: Column<AdminMemberListItem>[] = [
           {formatLagosDateTime(member.lastSignInAt)}
         </span>
       ) : (
-        <span className="text-white/35">Never</span>
+        <span className="text-white/55">Never</span>
       ),
   },
   {

@@ -87,7 +87,7 @@ export default function ContactPage() {
           </div>
 
           <aside aria-label="Other ways to find answers" className="lg:pt-2">
-            <p className="flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-white/40 uppercase">
+            <p className="flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-white/55 uppercase">
               <span aria-hidden="true" className="h-px w-6 bg-white/30" />
               Looking for something else?
             </p>

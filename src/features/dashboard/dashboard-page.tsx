@@ -196,12 +196,12 @@ function NextScreening({ ticket, now }: { ticket: TicketDetail; now: number | nu
 
         {/* A pass stub on the stage (desktop): dark and solid enough to read on bright art */}
         <div className="relative hidden overflow-hidden rounded-2xl border border-white/15 bg-black/75 p-5 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.95)] backdrop-blur-xl lg:block">
-          <p className="text-[0.62rem] font-bold tracking-[0.26em] text-brand uppercase">
+          <p className="text-[0.62rem] font-bold tracking-[0.26em] text-brand-text uppercase">
             Admit one
           </p>
           <p className="mt-2 font-semibold">{roomName(ticket.tier)}</p>
           <div className="my-4 border-t-2 border-dashed border-white/15" />
-          <p className="text-[0.62rem] font-bold tracking-[0.24em] text-white/45 uppercase">
+          <p className="text-[0.62rem] font-bold tracking-[0.24em] text-white/55 uppercase">
             Pass number
           </p>
           <p className="mt-1 font-mono text-lg font-semibold tracking-wider">

@@ -189,7 +189,7 @@ export function IdentityCheck({ onVerified }: { onVerified: () => void }) {
               </Button>
             </div>
             <FieldError message={phoneError ?? undefined} />
-            <p className="mt-2 text-xs text-white/45">
+            <p className="mt-2 text-xs text-white/55">
               We email the code to your account address. Your number is never shown to anyone.
             </p>
           </div>
@@ -209,7 +209,7 @@ export function IdentityCheck({ onVerified }: { onVerified: () => void }) {
           <span
             className={cn(
               "grid size-6 place-items-center rounded-full text-[0.7rem] font-bold",
-              sentTo ? "bg-brand text-brand-foreground" : "bg-white/6 text-white/40",
+              sentTo ? "bg-brand text-brand-foreground" : "bg-white/6 text-white/55",
             )}
           >
             2

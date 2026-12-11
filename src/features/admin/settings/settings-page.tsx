@@ -288,7 +288,7 @@ function SettingRow({ setting, onRetry }: { setting: Setting; onRetry: () => voi
             {REMINDER_NOTE}
           </p>
         )}
-        <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/45">
+        <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/55">
           {!setting.inEffect && (
             <span className="rounded-full bg-gold/12 px-2 py-0.5 font-medium text-gold">
               Not applied yet

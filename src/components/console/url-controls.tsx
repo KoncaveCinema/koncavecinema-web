@@ -80,7 +80,7 @@ export function UrlTabs<T extends string>({
               <span
                 className={cn(
                   "rounded-full px-1.5 py-px text-[0.7rem] tabular-nums",
-                  active ? "bg-white/10 text-foreground" : "bg-white/5 text-white/45",
+                  active ? "bg-white/10 text-foreground" : "bg-white/5 text-white/55",
                 )}
               >
                 {tab.count}
@@ -119,7 +119,7 @@ export function UrlSearch({
       <span className="sr-only">{label}</span>
       <Search
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-white/40"
+        className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-white/55"
       />
       <input
         type="search"

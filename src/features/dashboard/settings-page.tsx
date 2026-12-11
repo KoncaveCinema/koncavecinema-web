@@ -159,7 +159,7 @@ function PasswordForm() {
         <Button type="submit" size="lg" disabled={!isValid || isSubmitting}>
           {isSubmitting ? "Changing…" : "Change password"}
         </Button>
-        <p className="text-xs text-white/45">Your other devices will be signed out.</p>
+        <p className="text-xs text-white/55">Your other devices will be signed out.</p>
       </div>
     </form>
   );
@@ -282,11 +282,11 @@ export function SettingsPage() {
           <div className="space-y-6">
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-xs text-white/45">Email</dt>
+                <dt className="text-xs text-white/55">Email</dt>
                 <dd className="mt-1 font-medium break-all">{user.email}</dd>
               </div>
               <div>
-                <dt className="text-xs text-white/45">Identity</dt>
+                <dt className="text-xs text-white/55">Identity</dt>
                 <dd className="mt-1 flex items-center gap-1.5 font-medium">
                   {user.isPhoneVerified ? (
                     <>
@@ -299,7 +299,7 @@ export function SettingsPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-white/45">Sign-in</dt>
+                <dt className="text-xs text-white/55">Sign-in</dt>
                 <dd className="mt-1 flex items-center gap-1.5 font-medium">
                   {user.googleLinked ? (
                     <>

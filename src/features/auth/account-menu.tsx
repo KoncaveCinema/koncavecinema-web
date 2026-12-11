@@ -189,7 +189,7 @@ export function AccountMenu({
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-medium">{item.label}</span>
-                  <span className="block truncate text-xs text-white/45">{item.hint}</span>
+                  <span className="block truncate text-xs text-white/55">{item.hint}</span>
                 </span>
               </Link>
             </DropdownMenuItem>

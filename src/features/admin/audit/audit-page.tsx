@@ -32,7 +32,7 @@ const COLUMNS: Column<AuditEntry>[] = [
     cell: (entry) => (
       <span className="block min-w-0">
         <span className="block">{auditActionLabel(entry.action)}</span>
-        <span className="block truncate text-xs font-normal text-white/45">
+        <span className="block truncate text-xs font-normal text-white/55">
           {auditSummary(entry.action, entry.metadata) ??
             (entry.user ? entry.user.email : "No account")}{" "}
           · {entry.ipAddress ?? "Unknown address"} · {browserSummary(entry.userAgent)}
@@ -47,7 +47,7 @@ const COLUMNS: Column<AuditEntry>[] = [
       entry.user ? (
         <StatusBadge kind="role" status={entry.user.role} />
       ) : (
-        <span className="text-white/35">None</span>
+        <span className="text-white/55">None</span>
       ),
   },
   {

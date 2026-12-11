@@ -92,7 +92,7 @@ function Lineup({
         <ol className="divide-y divide-white/8">
           {placements.map((placement, index) => (
             <li key={placement.id} className="flex items-center gap-4 px-6 py-3.5">
-              <span className="w-5 shrink-0 text-center font-display text-lg font-black text-white/40 tabular-nums">
+              <span className="w-5 shrink-0 text-center font-display text-lg font-black text-white/55 tabular-nums">
                 {index + 1}
               </span>
               <PosterThumb src={placement.film.posterPortrait} />

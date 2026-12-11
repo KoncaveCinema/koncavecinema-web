@@ -162,7 +162,7 @@ export function PaymentsPage() {
             type="button"
             aria-label="Copy reference"
             onClick={() => copy(payment.reference)}
-            className="grid size-7 shrink-0 place-items-center rounded-md text-white/40 hover:bg-white/8 hover:text-foreground"
+            className="grid size-7 shrink-0 place-items-center rounded-md text-white/55 hover:bg-white/8 hover:text-foreground"
           >
             <Copy className="size-3.5" />
           </button>

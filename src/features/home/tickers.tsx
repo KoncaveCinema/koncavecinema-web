@@ -56,7 +56,7 @@ export function PremiereTape() {
             duration={70}
             reverse
             separator={<Star className="mx-6 size-3 text-brand" />}
-            itemClassName="font-display text-sm font-black tracking-[0.18em] text-white/45 uppercase"
+            itemClassName="font-display text-sm font-black tracking-[0.18em] text-white/55 uppercase"
           />
         </div>
       </div>

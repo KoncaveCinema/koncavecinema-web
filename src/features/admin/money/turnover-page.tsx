@@ -107,7 +107,7 @@ function Threshold({ last12Months: year, currency }: TurnoverReport) {
           {formatMoney(Math.max(year.alertAt - year.gross, 0), currency)} to go before the alert.
         </p>
       )}
-      <p className="mt-3 text-xs text-white/45">
+      <p className="mt-3 text-xs text-white/55">
         The alert amount is set under{" "}
         <Link href="/admin/settings#group-tax" className="underline underline-offset-4">
           Finance › Tax
@@ -142,7 +142,7 @@ function MonthBars({ months, currency }: { months: TurnoverMonth[]; currency: st
           />
           <span
             className={cn(
-              "mt-2 h-4 truncate text-center text-[0.65rem] text-white/45",
+              "mt-2 h-4 truncate text-center text-[0.65rem] text-white/55",
               index % labelEvery !== 0 && "invisible",
             )}
           >

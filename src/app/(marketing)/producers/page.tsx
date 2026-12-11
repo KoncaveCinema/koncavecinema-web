@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 const CONTACT_HREF = "/contact?topic=producers";
 const PROTECTION_ICONS = [Lock, Fingerprint, MonitorSmartphone];
 /** A different accent per room, so the four cards read as four distinct experiences */
-const ROOM_TONES = ["text-sky-400", "text-brand", "text-lobby", "text-gold"];
+const ROOM_TONES = ["text-sky-400", "text-brand-text", "text-lobby", "text-gold"];
 const container = "mx-auto max-w-360 px-5 sm:px-8 lg:px-16";
 
 export default function ProducersPage() {
@@ -63,7 +63,7 @@ export default function ProducersPage() {
         <div className="relative z-10 mx-auto max-w-4xl text-center">
           <Badge
             variant="outline"
-            className="mb-4 border-brand/50 bg-black/60 px-3.5 py-1 text-brand"
+            className="mb-4 border-brand/50 bg-black/60 px-3.5 py-1 text-brand-text"
           >
             <Sparkles className="mr-1.5 size-3.5" />
             The Nollywood Box Office Revolution
@@ -248,9 +248,9 @@ export default function ProducersPage() {
           />
           <div className="mt-12 border-t border-white/10">
             <div className="hidden grid-cols-[12rem_1fr_1fr] gap-8 py-4 text-[0.7rem] font-bold tracking-[0.24em] uppercase md:grid">
-              <span className="text-white/40">&nbsp;</span>
-              <span className="text-white/40">Traditional cinema run</span>
-              <span className="text-brand">Koncave premiere</span>
+              <span className="text-white/55">&nbsp;</span>
+              <span className="text-white/55">Traditional cinema run</span>
+              <span className="text-brand-text">Koncave premiere</span>
             </div>
             <dl>
               {COMPARISON.map((row) => (
@@ -284,7 +284,7 @@ export default function ProducersPage() {
         <CrimsonHalo className="-z-10 opacity-70" />
         <FilmGrain className="-z-10" />
         <div className={`${container} text-center`}>
-          <p className="flex items-center justify-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand uppercase">
+          <p className="flex items-center justify-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand-text uppercase">
             <span aria-hidden="true" className="h-px w-6 bg-brand" />
             Premiere with us
             <span aria-hidden="true" className="h-px w-6 bg-brand" />

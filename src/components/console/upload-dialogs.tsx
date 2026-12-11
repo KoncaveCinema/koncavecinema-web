@@ -386,7 +386,7 @@ function VideoUploadForm({
                 {formatBytes(file.size)}
                 {details ? details.filter(Boolean).map((part) => ` · ${part}`) : " · Reading…"}
               </span>
-              <span className="mt-2 block text-xs text-white/40 group-hover:text-white/60">
+              <span className="mt-2 block text-xs text-white/55 group-hover:text-white/60">
                 Choose another
               </span>
             </span>
