@@ -13,6 +13,7 @@ import { usePagination } from "@/hooks/use-pagination";
 import { formatLagosDateTime } from "@/lib/format";
 
 import type { AdminFilmListItem } from "@/api/admin/films-schemas";
+import { madeBy } from "@/features/catalog/film-credits";
 import { PosterThumb } from "./poster-thumb";
 import { useFilms } from "@/api/admin/films-api";
 import { useStaffSignedIn } from "../require-staff";
@@ -32,9 +33,7 @@ const COLUMNS: Column<AdminFilmListItem>[] = [
         <PosterThumb src={film.posterPortrait} />
         <span className="min-w-0">
           <span className="block truncate font-semibold">{film.title}</span>
-          <span className="block truncate text-xs font-normal text-white/55">
-            {film.producerName}
-          </span>
+          <span className="block truncate text-xs font-normal text-white/55">{madeBy(film)}</span>
         </span>
       </span>
     ),

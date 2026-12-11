@@ -45,7 +45,7 @@ import {
 
 import { ShowtimeDialog } from "../showtimes/showtime-dialog";
 import type { AdminFilm, FilmUpdate } from "@/api/admin/films-schemas";
-import { synopsisParagraphs } from "@/features/catalog/film-credits";
+import { madeBy, synopsisParagraphs } from "@/features/catalog/film-credits";
 
 import { FilmForm } from "./film-form";
 import { MediaPanel } from "./media-panel";
@@ -76,7 +76,7 @@ const SECTIONS = [
 
 /**
  * What the API checks: announcing (coming soon) and publishing both need only the trailer and
- * both posters. The master can follow (screenings can't play until it's attached) and the
+ * the landscape poster (the portrait is optional: cards fall back to the landscape one). The master can follow (screenings can't play until it's attached) and the
  * certificate is kept on record. The buttons follow the API's own canAnnounce and canPublish;
  * these only say what is missing.
  */
@@ -88,7 +88,7 @@ export function readinessGroups(film: Pick<AdminFilm, "readiness">) {
       hint: "Coming soon shows its page and trailer; published puts screenings on sale.",
       items: [
         { done: readiness.trailer, label: "Trailer attached", href: "#media" },
-        { done: readiness.posters, label: "Landscape and portrait posters", href: "#posters" },
+        { done: readiness.posters, label: "Landscape poster", href: "#posters" },
       ],
     },
     {
@@ -135,7 +135,7 @@ function releaseRefusal(code: string | undefined, action: "announced" | "publish
     case ErrorCode.MOVIE_MISSING_TRAILER:
       return "Attach a trailer first.";
     case ErrorCode.MOVIE_MISSING_POSTERS:
-      return "Upload both posters first.";
+      return "Upload the landscape poster first.";
     default:
       return `The film couldn't be ${action}. Try again.`;
   }
@@ -208,7 +208,8 @@ function Details({ film }: { film: AdminFilm }) {
       label: "Rating",
       value: `${ratingLabel(film.ageRating)} · ${ratingDescription(film.ageRating)}`,
     },
-    { label: "Producer", value: film.producerName },
+    { label: "Producer", value: film.producerName ?? "Not set" },
+    { label: "Distributor", value: film.distributorName ?? "Not set" },
     {
       label: "Producer's share",
       value: `${Number(film.producerRevenueSplit)}% of the base box office`,
@@ -256,7 +257,8 @@ function Details({ film }: { film: AdminFilm }) {
             synopsis: film.synopsis,
             durationMinutes: film.durationMinutes,
             ageRating: film.ageRating,
-            producerName: film.producerName,
+            producerName: film.producerName ?? "",
+            distributorName: film.distributorName ?? "",
             producerRevenueSplit: Number(film.producerRevenueSplit),
             watermarkMode: film.watermarkMode,
             tagline: film.tagline ?? "",
@@ -522,7 +524,13 @@ function FilmDetail({ data }: { data: AdminFilm }) {
         title={data.title}
         crumbs={CRUMBS}
         meta={<StatusBadge kind="film" status={data.status} />}
-        description={`${data.producerName} · ${formatRuntime(data.durationMinutes)} · ${ratingLabel(data.ageRating)}`}
+        description={[
+          madeBy(data),
+          formatRuntime(data.durationMinutes),
+          ratingLabel(data.ageRating),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
         actions={
           <>
             {released && (
@@ -537,7 +545,9 @@ function FilmDetail({ data }: { data: AdminFilm }) {
               <Button
                 variant="outline"
                 disabled={!canAnnounce}
-                title={canAnnounce ? undefined : "Attach the trailer and both posters first"}
+                title={
+                  canAnnounce ? undefined : "Attach the trailer and the landscape poster first"
+                }
                 onClick={() => setConfirm("announce")}
               >
                 <Megaphone data-icon="inline-start" />
@@ -547,7 +557,7 @@ function FilmDetail({ data }: { data: AdminFilm }) {
             {data.status !== "PUBLISHED" && (
               <Button
                 disabled={!canPublish}
-                title={canPublish ? undefined : "Attach the trailer and both posters first"}
+                title={canPublish ? undefined : "Attach the trailer and the landscape poster first"}
                 onClick={() => setConfirm("publish")}
               >
                 <Rocket data-icon="inline-start" />

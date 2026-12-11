@@ -37,6 +37,7 @@ export const FILM_DEFAULTS: FilmValues = {
   durationMinutes: 100,
   ageRating: "PG",
   producerName: "",
+  distributorName: "",
   // Empty: the API gives a new film the default share from Finance and compliance
   producerRevenueSplit: undefined,
   watermarkMode: "SUBTLE",
@@ -256,11 +257,30 @@ export function FilmForm({
             )}
           />
         </Field>
-        <Field id="producerName" label="Producer" error={errors.producerName?.message}>
+        <Field
+          id="producerName"
+          label="Producer (optional)"
+          hint="The producer or production company."
+          error={errors.producerName?.message}
+        >
           <input
             id="producerName"
-            {...register("producerName")}
+            // Either one is enough: typing here settles the other's message too
+            {...register("producerName", { deps: ["distributorName"] })}
             aria-invalid={Boolean(errors.producerName)}
+            className={fieldClass}
+          />
+        </Field>
+        <Field
+          id="distributorName"
+          label="Distributor (optional)"
+          hint="Who licensed the film to us, when it isn't the producer."
+          error={errors.distributorName?.message}
+        >
+          <input
+            id="distributorName"
+            {...register("distributorName", { deps: ["producerName"] })}
+            aria-invalid={Boolean(errors.distributorName)}
             className={fieldClass}
           />
         </Field>

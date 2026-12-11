@@ -17,6 +17,7 @@ const saved: FilmValues = filmSchema.parse({
   durationMinutes: 112,
   ageRating: "PG",
   producerName: "Koncave Originals",
+  distributorName: "",
   producerRevenueSplit: 85,
   watermarkMode: "SUBTLE",
   tagline: "Love and faith against the weight of tradition.",
@@ -81,6 +82,37 @@ describe("sending a film", () => {
     expect(filmSchema.safeParse({ ...saved, cast: [{ name: "  ", part: "" }] }).success).toBe(
       false,
     );
+  });
+});
+
+describe("producer and distributor", () => {
+  it("needs one of the two, and says so under both", () => {
+    const neither = filmSchema.safeParse({ ...saved, producerName: " ", distributorName: "" });
+    expect(neither.success).toBe(false);
+    expect(neither.error?.issues.map((issue) => issue.path.join("."))).toEqual([
+      "producerName",
+      "distributorName",
+    ]);
+    expect(
+      filmSchema.safeParse({ ...saved, producerName: "", distributorName: "Silverbird" }).success,
+    ).toBe(true);
+  });
+
+  it("sends an emptied one as null, and leaves an empty one out of a new film", () => {
+    const distributed = { ...saved, producerName: "", distributorName: "Silverbird" };
+    expect(toFilmInput(distributed, saved)).toEqual({
+      producerName: null,
+      distributorName: "Silverbird",
+    });
+    const created = toFilmInput(distributed);
+    expect(created).not.toHaveProperty("producerName");
+    expect(created.distributorName).toBe("Silverbird");
+  });
+
+  it("puts the API's refusal under the producer", () => {
+    expect(apiFieldErrors(["Give the film's producer, its distributor, or both."]).fields).toEqual([
+      { field: "producerName", message: "Give the film's producer, its distributor, or both." },
+    ]);
   });
 });
 

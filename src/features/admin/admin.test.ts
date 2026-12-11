@@ -115,7 +115,7 @@ describe("a film's readiness", () => {
     const [publish, play, optional] = readinessGroups({ readiness: ready });
     expect(publish?.items.map((item) => item.label)).toEqual([
       "Trailer attached",
-      "Landscape and portrait posters",
+      "Landscape poster",
     ]);
     expect(play?.items.map((item) => item.label)).toEqual(["Master video attached"]);
     expect(optional?.title).toBe("Optional");
@@ -248,6 +248,7 @@ describe("audit actions", () => {
       durationMinutes: 118,
       ageRating: "PG",
       producerName: "Harmattan Pictures",
+      distributorName: "",
       watermarkMode: "SUBTLE",
       tagline: "",
       releaseYear: "",
