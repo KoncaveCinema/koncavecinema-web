@@ -162,7 +162,7 @@ export const PASSWORD_NOT_SET_MESSAGE =
 /** "or", between Google's button and the email form */
 export function OrDivider() {
   return (
-    <div className="flex items-center gap-4 text-xs text-white/45" aria-hidden="true">
+    <div className="flex items-center gap-4 text-xs text-white/55" aria-hidden="true">
       <span className="h-px flex-1 bg-white/10" />
       or
       <span className="h-px flex-1 bg-white/10" />

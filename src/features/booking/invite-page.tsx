@@ -52,7 +52,7 @@ function PreviewCard({ preview, code }: { preview: InvitePreview; code: string }
         />
       </div>
       <div className="px-6 pb-6">
-        <p className="text-[0.7rem] font-bold tracking-[0.28em] text-brand uppercase">
+        <p className="text-[0.7rem] font-bold tracking-[0.28em] text-brand-text uppercase">
           Private suite · invite {code.toUpperCase()}
         </p>
         <p className="mt-2 font-display text-2xl leading-tight font-extrabold">
@@ -60,17 +60,17 @@ function PreviewCard({ preview, code }: { preview: InvitePreview; code: string }
         </p>
         <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
           <div>
-            <dt className="text-xs text-white/45">Starts</dt>
+            <dt className="text-xs text-white/55">Starts</dt>
             <dd className="mt-1 font-medium">
               <LocalTime iso={preview.startTime} />
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-white/45">Hosted by</dt>
+            <dt className="text-xs text-white/55">Hosted by</dt>
             <dd className="mt-1 font-medium">{preview.hostAlias}</dd>
           </div>
           <div>
-            <dt className="text-xs text-white/45">Seats left</dt>
+            <dt className="text-xs text-white/55">Seats left</dt>
             <dd className="mt-1 flex items-center gap-1.5 font-medium">
               <Users className="size-4 text-gold" />
               {preview.seatsLeft}

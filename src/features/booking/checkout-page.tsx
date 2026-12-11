@@ -82,7 +82,7 @@ function ReviewRow({
         <Icon className="size-4" />
       </span>
       <div className="min-w-0 flex-1">
-        <dt className="text-xs text-white/45">{label}</dt>
+        <dt className="text-xs text-white/55">{label}</dt>
         <dd className="mt-1 text-sm font-medium">{value}</dd>
       </div>
       {action}
@@ -194,7 +194,7 @@ function ReviewStep({
           <p className="font-semibold">Total to pay</p>
           <p className="font-display text-3xl font-extrabold tabular-nums">{total}</p>
         </div>
-        <p className="mt-1 text-right text-xs text-white/45">
+        <p className="mt-1 text-right text-xs text-white/55">
           All fees included. Nothing added later.
         </p>
         <Button
@@ -222,7 +222,7 @@ function ReviewStep({
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-center text-xs leading-relaxed text-white/45">
+        <p className="mt-4 text-center text-xs leading-relaxed text-white/55">
           Payments are processed securely by Paystack. By paying you agree to our{" "}
           <Link href="/terms" className="underline hover:text-foreground">
             Terms
@@ -326,7 +326,7 @@ function CheckoutSteps({ ticket }: { ticket: TicketDetail }) {
 
       <aside className="hidden lg:block">
         <div className="sticky top-24 rounded-3xl border border-white/10 bg-surface-1 p-6">
-          <p className="mb-5 text-[0.7rem] font-bold tracking-[0.28em] text-white/45 uppercase">
+          <p className="mb-5 text-[0.7rem] font-bold tracking-[0.28em] text-white/55 uppercase">
             Your booking
           </p>
           <OrderSummaryContent ticket={ticket} />

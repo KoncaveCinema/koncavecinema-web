@@ -37,14 +37,14 @@ function Figures({ totals, currency }: { totals: SalesTotals; currency: string }
         <p className="mt-3 font-display text-4xl leading-none font-black tracking-tight tabular-nums">
           {formatMoney(totals.gross, currency)}
         </p>
-        <p className="mt-2 text-xs text-white/45">
+        <p className="mt-2 text-xs text-white/55">
           {totals.payments.toLocaleString("en-NG")} {totals.payments === 1 ? "payment" : "payments"}
         </p>
       </div>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
         {rows.map((row) => (
           <div key={row.label}>
-            <dt className="text-xs text-white/45">{row.label}</dt>
+            <dt className="text-xs text-white/55">{row.label}</dt>
             <dd className="mt-1 text-lg font-semibold tabular-nums">
               {formatMoney(row.value, currency)}
             </dd>
@@ -91,7 +91,7 @@ function ByFilm({ report }: { report: Report }) {
       <div
         className={cn(
           ROW,
-          "hidden border-b border-white/8 px-5 py-2.5 text-xs text-white/45 sm:grid",
+          "hidden border-b border-white/8 px-5 py-2.5 text-xs text-white/55 sm:grid",
         )}
       >
         <span>Film</span>
@@ -113,7 +113,7 @@ function ByFilm({ report }: { report: Report }) {
                 <span className="flex items-center gap-2 font-semibold">
                   <ChevronRight
                     aria-hidden="true"
-                    className="size-4 shrink-0 text-white/40 transition-transform group-open:rotate-90"
+                    className="size-4 shrink-0 text-white/55 transition-transform group-open:rotate-90"
                   />
                   {film.title}
                 </span>
@@ -134,7 +134,7 @@ function ByFilm({ report }: { report: Report }) {
                   <li key={showtime.id} className={cn(ROW, "px-5 py-2.5 text-white/70")}>
                     <span className="pl-6">
                       {formatLagosDateTime(showtime.startTime)}
-                      <span className="block text-xs text-white/40">
+                      <span className="block text-xs text-white/55">
                         {TIERS.filter((tier) => showtime.ticketsByTier[tier])
                           .map(
                             (tier) =>

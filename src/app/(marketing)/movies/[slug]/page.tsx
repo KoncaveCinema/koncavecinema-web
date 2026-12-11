@@ -47,7 +47,7 @@ function logline(synopsis: string): string {
 }
 
 const eyebrow =
-  "flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand uppercase";
+  "flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand-text uppercase";
 
 export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) {
   const film = await getFilm((await params).slug);
@@ -174,7 +174,7 @@ export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) 
           <aside aria-labelledby="rooms-title" className="lg:pt-16">
             <h3
               id="rooms-title"
-              className="text-[0.7rem] font-bold tracking-[0.28em] text-white/45 uppercase"
+              className="text-[0.7rem] font-bold tracking-[0.28em] text-white/55 uppercase"
             >
               Ways to watch this film
             </h3>
@@ -205,7 +205,7 @@ export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) 
                 );
               })}
             </ul>
-            <p className="mt-4 text-xs leading-relaxed text-white/45">
+            <p className="mt-4 text-xs leading-relaxed text-white/55">
               {comingSoon
                 ? "Choose your room once screenings are announced."
                 : "Choose your room after picking a time. Prices include all fees."}
@@ -245,13 +245,13 @@ export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) 
             </p>
           </div>
           <div>
-            <h3 className="text-[0.7rem] font-bold tracking-[0.28em] text-white/45 uppercase">
+            <h3 className="text-[0.7rem] font-bold tracking-[0.28em] text-white/55 uppercase">
               Information
             </h3>
             <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/8 pt-5">
               {information.map((item) => (
                 <div key={item.term}>
-                  <dt className="text-xs text-white/45">{item.term}</dt>
+                  <dt className="text-xs text-white/55">{item.term}</dt>
                   <dd className="mt-1 text-sm leading-snug wrap-anywhere">{item.detail}</dd>
                 </div>
               ))}

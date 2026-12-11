@@ -77,7 +77,7 @@ function PassCard({ ticket }: { ticket: TicketDetail }) {
           />
         </div>
         <div className="px-6 pb-6 sm:px-8 sm:pb-8">
-          <p className="text-[0.7rem] font-bold tracking-[0.28em] text-brand uppercase">
+          <p className="text-[0.7rem] font-bold tracking-[0.28em] text-brand-text uppercase">
             Admit · {hall?.kind ?? ticket.tier}
             {ticket.isSuiteHost && " · host"}
           </p>
@@ -86,31 +86,31 @@ function PassCard({ ticket }: { ticket: TicketDetail }) {
           </p>
           <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
             <div>
-              <dt className="text-xs text-white/45">Starts</dt>
+              <dt className="text-xs text-white/55">Starts</dt>
               <dd className="mt-1 font-medium">
                 <LocalTime iso={ticket.startTime} />
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-white/45">Lobby opens</dt>
+              <dt className="text-xs text-white/55">Lobby opens</dt>
               <dd className="mt-1 font-medium">
                 <LocalTime iso={ticket.lobbyOpensAt} format="clock" />
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-white/45">Room</dt>
+              <dt className="text-xs text-white/55">Room</dt>
               <dd className="mt-1 font-medium">{hall?.name ?? ticket.tier}</dd>
             </div>
             {/* A suite guest's pass is free: the host paid for the suite */}
             {ticket.pricing.totalPayable === 0 ? (
               <div>
-                <dt className="text-xs text-white/45">Admission</dt>
+                <dt className="text-xs text-white/55">Admission</dt>
                 <dd className="mt-1 font-medium">Guest pass</dd>
               </div>
             ) : (
               <div>
                 {/* A hold was never paid for: it shows what the seat costs */}
-                <dt className="text-xs text-white/45">{paidFor(ticket) ? "Paid" : "Price"}</dt>
+                <dt className="text-xs text-white/55">{paidFor(ticket) ? "Paid" : "Price"}</dt>
                 <dd className="mt-1 font-medium tabular-nums">
                   {formatMoney(ticket.pricing.totalPayable, ticket.currency)}
                 </dd>
@@ -129,7 +129,7 @@ function PassCard({ ticket }: { ticket: TicketDetail }) {
             />
           </div>
         )}
-        <p className="text-[0.65rem] font-bold tracking-[0.24em] text-white/45 uppercase">
+        <p className="text-[0.65rem] font-bold tracking-[0.24em] text-white/55 uppercase">
           Pass number
         </p>
         <p className="font-mono text-base font-semibold tracking-wider">{ticket.seatIdentifier}</p>
@@ -280,11 +280,11 @@ function SuiteGuests({ ticket }: { ticket: TicketDetail }) {
                 <span className="block truncate font-medium">
                   {guest.publicScreenAlias ?? "Guest"}
                 </span>
-                <span className="block font-mono text-xs text-white/40">
+                <span className="block font-mono text-xs text-white/55">
                   {guest.seatIdentifier}
                 </span>
               </span>
-              <span className="text-xs text-white/45">
+              <span className="text-xs text-white/55">
                 Joined <LocalTime iso={guest.joinedAt} />
               </span>
             </li>
@@ -477,7 +477,7 @@ function PassDetail({ detail }: { detail: TicketDetail }) {
             </Panel>
           )}
 
-          <p className="flex gap-2.5 px-1 text-xs leading-relaxed text-white/45">
+          <p className="flex gap-2.5 px-1 text-xs leading-relaxed text-white/55">
             <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
             <span>
               Need help with this pass?{" "}

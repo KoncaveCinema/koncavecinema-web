@@ -40,7 +40,7 @@ export function FeaturedFilm({ film }: { film: CatalogFilm }) {
       </div>
       <div className="relative px-6 pb-7 sm:px-10 sm:pb-10 lg:flex lg:min-h-136 lg:max-w-xl lg:flex-col lg:justify-center lg:py-14 lg:pl-14">
         <div className="flex items-center gap-2.5">
-          <span className="text-[0.7rem] font-bold tracking-[0.28em] text-brand uppercase">
+          <span className="text-[0.7rem] font-bold tracking-[0.28em] text-brand-text uppercase">
             Playing next
           </span>
           {next && (

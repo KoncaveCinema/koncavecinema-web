@@ -104,7 +104,7 @@ export function DateStrip({
             onClick={() => onSelect(day.key)}
             className={cn(
               "group flex min-w-18 shrink-0 snap-start flex-col items-center gap-0.5 px-3 pt-2 pb-3 transition-colors",
-              active ? "text-foreground" : "text-white/45 hover:text-white/80",
+              active ? "text-foreground" : "text-white/55 hover:text-white/80",
             )}
           >
             <span

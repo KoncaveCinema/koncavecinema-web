@@ -81,7 +81,7 @@ function PublicHall() {
             </li>
           ))}
         </ul>
-        <p className="m-3 mt-0 rounded-full border border-white/10 px-3 py-2 text-white/40">
+        <p className="m-3 mt-0 rounded-full border border-white/10 px-3 py-2 text-white/55">
           Say something to the hall…
         </p>
       </div>

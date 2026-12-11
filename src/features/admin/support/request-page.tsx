@@ -87,7 +87,7 @@ export function Conversation({ request }: { request: StaffSupportRequest }) {
                 <span className="font-semibold">
                   {fromMember ? member : (message.author?.email ?? "Koncave support")}
                 </span>
-                <time dateTime={message.createdAt} className="text-white/45">
+                <time dateTime={message.createdAt} className="text-white/55">
                   {formatLagosDateTime(message.createdAt)}
                 </time>
               </header>
@@ -309,7 +309,7 @@ export function ShadowBanNotice({ request }: { request: StaffSupportRequest }) {
 
 function Check({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <li className={ok ? "text-lobby" : "text-white/45"}>
+    <li className={ok ? "text-lobby" : "text-white/55"}>
       {ok ? "✓" : "–"} {label}
     </li>
   );
@@ -329,7 +329,7 @@ function MemberPanel({ request }: { request: StaffSupportRequest }) {
             {member.publicScreenAlias ?? "No screen alias"}
           </Link>
           <span className="block break-all text-white/60">{member.email}</span>
-          <span className="block text-xs text-white/45">
+          <span className="block text-xs text-white/55">
             Joined {formatLagosDate(member.createdAt)}
           </span>
         </div>
@@ -394,7 +394,7 @@ function Links({ request }: { request: StaffSupportRequest }) {
                 {formatLagosDateTime(pass.startTime)} ·{" "}
                 {tier?.success ? roomLabel(tier.data) : pass.tier}
               </span>
-              <span className="block font-mono text-xs text-white/45">
+              <span className="block font-mono text-xs text-white/55">
                 {pass.seatIdentifier} · {pass.status.toLowerCase()}
               </span>
             </div>
@@ -464,7 +464,7 @@ function Snapshot({ snapshot }: { snapshot: Record<string, unknown> }) {
         <dl className="mt-3 space-y-1.5 text-xs">
           {rows.map(([key, value]) => (
             <div key={key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
-              <dt className="break-all text-white/45">{key}</dt>
+              <dt className="break-all text-white/55">{key}</dt>
               <dd className="break-all">{value}</dd>
             </div>
           ))}

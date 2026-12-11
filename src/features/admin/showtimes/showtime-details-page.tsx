@@ -183,7 +183,7 @@ function ShowtimeDetail({
                   <Link href={`/admin/members/${suite.host.id}`} className="hover:underline">
                     {suite.host.publicScreenAlias ?? suite.host.email}
                     {suite.host.publicScreenAlias && (
-                      <span className="block text-xs text-white/45">{suite.host.email}</span>
+                      <span className="block text-xs text-white/55">{suite.host.email}</span>
                     )}
                   </Link>
                 ),
@@ -211,7 +211,7 @@ function ShowtimeDetail({
           <dl className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
             {revenue.map((figure) => (
               <div key={figure.label}>
-                <dt className="text-xs text-white/45">{figure.label}</dt>
+                <dt className="text-xs text-white/55">{figure.label}</dt>
                 <dd className="mt-1.5 font-display text-lg font-black tabular-nums">
                   {figure.value}
                 </dd>

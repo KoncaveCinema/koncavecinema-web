@@ -43,7 +43,7 @@ export function FilmShowtimes({ slug, showtimes }: { slug: string; showtimes: Ca
   if (days.length === 0) {
     return (
       <div className="flex items-center gap-4 rounded-2xl border border-dashed border-white/12 p-8 text-muted-foreground">
-        <CalendarX2 className="size-6 shrink-0 text-white/40" />
+        <CalendarX2 className="size-6 shrink-0 text-white/55" />
         No upcoming showtimes for this film yet. New dates are announced every week.
       </div>
     );
@@ -74,7 +74,7 @@ export function FilmShowtimes({ slug, showtimes }: { slug: string; showtimes: Ca
             </li>
           ))}
         </ul>
-        <p className="mt-5 text-xs text-white/45">
+        <p className="mt-5 text-xs text-white/55">
           Times in your time zone. Prices include all fees. The lobby opens 30 minutes before.
         </p>
       </div>

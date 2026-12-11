@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Check, MailCheck, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Controller, useForm } from "react-hook-form";
 
@@ -61,12 +61,17 @@ export function IdentityCheck({ onVerified }: { onVerified: () => void }) {
     handleSubmit,
     resetField,
     reset,
+    setFocus,
     formState: { errors, isSubmitting, isValid },
   } = useForm<VerifyIdentityValues>({
     resolver: zodResolver(verifyIdentitySchema),
     mode: "onTouched",
     defaultValues: { otp: "", legalFullName: "", publicScreenAlias: alias ? undefined : "" },
   });
+  // The code boxes open once the code is sent: ready to type into from then on
+  useEffect(() => {
+    if (sentTo) setFocus("otp");
+  }, [sentTo, setFocus]);
   // A phone number, a legal name, a code: none of it waits for the next visit
   useClearOnLeave(() => {
     reset();
@@ -189,7 +194,7 @@ export function IdentityCheck({ onVerified }: { onVerified: () => void }) {
               </Button>
             </div>
             <FieldError message={phoneError ?? undefined} />
-            <p className="mt-2 text-xs text-white/45">
+            <p className="mt-2 text-xs text-white/55">
               We email the code to your account address. Your number is never shown to anyone.
             </p>
           </div>
@@ -209,7 +214,7 @@ export function IdentityCheck({ onVerified }: { onVerified: () => void }) {
           <span
             className={cn(
               "grid size-6 place-items-center rounded-full text-[0.7rem] font-bold",
-              sentTo ? "bg-brand text-brand-foreground" : "bg-white/6 text-white/40",
+              sentTo ? "bg-brand text-brand-foreground" : "bg-white/6 text-white/55",
             )}
           >
             2
@@ -224,6 +229,7 @@ export function IdentityCheck({ onVerified }: { onVerified: () => void }) {
               name="otp"
               render={({ field }) => (
                 <InputOTP
+                  ref={field.ref}
                   id="kyc-otp"
                   maxLength={6}
                   inputMode="numeric"

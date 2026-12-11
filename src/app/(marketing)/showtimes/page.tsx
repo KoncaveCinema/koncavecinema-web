@@ -22,7 +22,7 @@ export default async function ShowtimesPage() {
       <FilmGrain className="-z-10" />
       <div className="mx-auto max-w-360 px-5 pt-28 pb-24 sm:px-8 sm:pb-32 lg:px-16 lg:pt-32">
         <header className="mb-8 max-w-2xl">
-          <p className="flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand uppercase">
+          <p className="flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand-text uppercase">
             <span aria-hidden="true" className="h-px w-6 bg-brand" />
             Schedule
           </p>

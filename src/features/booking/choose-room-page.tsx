@@ -111,7 +111,7 @@ function RoomCard({
           </span>
         </div>
         <div className="flex flex-1 flex-col px-5 pb-5">
-          <p className="text-[0.65rem] font-bold tracking-[0.24em] text-brand uppercase">
+          <p className="text-[0.65rem] font-bold tracking-[0.24em] text-brand-text uppercase">
             {hall?.kind ?? tier.tierName}
           </p>
           <p className="mt-1 font-display text-xl leading-tight font-extrabold">
@@ -142,7 +142,7 @@ function RoomCard({
               <span className="block font-display text-2xl leading-none font-extrabold tabular-nums">
                 {formatMoney(tier.pricing.totalPayable, tier.pricing.currency)}
               </span>
-              <span className="text-[0.7rem] text-white/45">
+              <span className="text-[0.7rem] text-white/55">
                 {suite ? "per suite" : "per ticket"}, fees included
               </span>
             </p>
@@ -296,7 +296,7 @@ export function ChooseRoomPage({
         </div>
       </div>
       <div className="border-t border-white/8 pt-4">
-        <p className="text-xs text-white/45">Room</p>
+        <p className="text-xs text-white/55">Room</p>
         <p className="mt-1 font-medium">
           {selected
             ? (AUDITORIUMS.find((hall) => hall.tier === selected.tier)?.name ?? selected.tierName)
@@ -416,7 +416,7 @@ export function ChooseRoomPage({
       {/* Desktop: the summary and the next step, pinned beside the rooms */}
       <aside className="hidden lg:block">
         <div className="sticky top-24 rounded-3xl border border-white/10 bg-surface-1 p-6">
-          <p className="mb-5 text-[0.7rem] font-bold tracking-[0.28em] text-white/45 uppercase">
+          <p className="mb-5 text-[0.7rem] font-bold tracking-[0.28em] text-white/55 uppercase">
             Your booking
           </p>
           {summary}
@@ -432,7 +432,7 @@ export function ChooseRoomPage({
             {/* Beside the button that caused it, so the answer is where the click was */}
             {error && <div className="mb-4">{notice}</div>}
             {cta(false)}
-            <p className="mt-3 text-center text-xs text-white/45">
+            <p className="mt-3 text-center text-xs text-white/55">
               Your seat is held for 10 minutes while you check out.
             </p>
           </div>

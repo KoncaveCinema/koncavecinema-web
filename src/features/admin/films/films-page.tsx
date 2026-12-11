@@ -32,7 +32,7 @@ const COLUMNS: Column<AdminFilmListItem>[] = [
         <PosterThumb src={film.posterPortrait} />
         <span className="min-w-0">
           <span className="block truncate font-semibold">{film.title}</span>
-          <span className="block truncate text-xs font-normal text-white/45">
+          <span className="block truncate text-xs font-normal text-white/55">
             {film.producerName}
           </span>
         </span>
@@ -53,7 +53,7 @@ const COLUMNS: Column<AdminFilmListItem>[] = [
           <Check aria-hidden="true" className="size-4" /> Certified
         </span>
       ) : (
-        <span className="inline-flex items-center gap-1.5 text-white/45">
+        <span className="inline-flex items-center gap-1.5 text-white/55">
           <Minus aria-hidden="true" className="size-4" /> Not on record
         </span>
       ),
@@ -89,7 +89,7 @@ const COLUMNS: Column<AdminFilmListItem>[] = [
           {formatLagosDateTime(film.nextShowtimeAt)}
         </span>
       ) : (
-        <span className="text-white/35">None scheduled</span>
+        <span className="text-white/55">None scheduled</span>
       ),
     hideOnMobile: true,
   },

@@ -184,7 +184,7 @@ export function ConfirmDialog({
                 id={`${id}-reason-help`}
                 className={cn(
                   "flex justify-between gap-3 text-xs",
-                  touched && problem ? "text-destructive" : "text-white/45",
+                  touched && problem ? "text-destructive" : "text-white/55",
                 )}
               >
                 <span>{touched && problem ? problem : reason.hint}</span>

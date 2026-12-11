@@ -73,7 +73,7 @@ function SalesColumn({ label, sales }: { label: string; sales: AdminSalesWindow 
       <p className="mt-3 font-display text-3xl leading-none font-black tracking-tight tabular-nums">
         {formatMoney(sales.gross)}
       </p>
-      <p className="mt-1.5 text-xs text-white/45">Gross collected</p>
+      <p className="mt-1.5 text-xs text-white/55">Gross collected</p>
       <dl className="mt-5 space-y-2.5 border-t border-white/8 pt-4 text-sm">
         {rows.map((row) => (
           <div key={row.label} className="flex items-baseline justify-between gap-4">

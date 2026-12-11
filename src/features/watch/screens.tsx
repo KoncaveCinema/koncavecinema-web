@@ -65,7 +65,7 @@ export function LobbyCountdown({
       <p className="pt-4 font-display text-5xl font-black text-foreground tabular-nums">
         {now === null ? "…" : formatCountdown(Date.parse(lobbyOpensAt) - now)}
       </p>
-      <p className="text-xs tracking-[0.24em] text-white/45 uppercase">until the lobby opens</p>
+      <p className="text-xs tracking-[0.24em] text-white/55 uppercase">until the lobby opens</p>
     </RoomMessage>
   );
 }

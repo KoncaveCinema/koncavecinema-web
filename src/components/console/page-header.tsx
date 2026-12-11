@@ -11,7 +11,7 @@ export function SectionLabel({ children, className }: { children: ReactNode; cla
   return (
     <p
       className={cn(
-        "flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand uppercase",
+        "flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand-text uppercase",
         className,
       )}
     >
@@ -54,7 +54,7 @@ export function PageHeader({
     <header className={cn("flex flex-col gap-4 pb-8 sm:pb-10", className)}>
       {crumbs && crumbs.length > 0 ? (
         <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-white/45">
+          <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-white/55">
             {crumbs.map((crumb) => (
               <li key={crumb.href} className="flex items-center gap-1.5">
                 <Link href={crumb.href} className="transition-colors hover:text-foreground">

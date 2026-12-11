@@ -206,7 +206,7 @@ function ConfirmationBody({ ticketId, reference }: { ticketId: string; reference
                 />
               </div>
               <div className="px-6 pb-6 sm:px-8 sm:pb-8">
-                <p className="text-[0.7rem] font-bold tracking-[0.28em] text-brand uppercase">
+                <p className="text-[0.7rem] font-bold tracking-[0.28em] text-brand-text uppercase">
                   Admit ·{" "}
                   {AUDITORIUMS.find((hall) => hall.tier === detail.tier)?.kind ?? detail.tier}
                 </p>
@@ -215,25 +215,25 @@ function ConfirmationBody({ ticketId, reference }: { ticketId: string; reference
                 </p>
                 <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <dt className="text-xs text-white/45">Starts</dt>
+                    <dt className="text-xs text-white/55">Starts</dt>
                     <dd className="mt-1 font-medium">
                       <LocalTime iso={detail.startTime} />
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-white/45">Lobby opens</dt>
+                    <dt className="text-xs text-white/55">Lobby opens</dt>
                     <dd className="mt-1 font-medium">
                       <LocalTime iso={lobbyOpensAt(detail)} format="clock" />
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-white/45">Room</dt>
+                    <dt className="text-xs text-white/55">Room</dt>
                     <dd className="mt-1 font-medium">
                       {AUDITORIUMS.find((hall) => hall.tier === detail.tier)?.name ?? detail.tier}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-white/45">Paid</dt>
+                    <dt className="text-xs text-white/55">Paid</dt>
                     <dd className="mt-1 font-medium tabular-nums">
                       {formatMoney(detail.purchasePrice, detail.currency)}
                     </dd>
@@ -243,7 +243,7 @@ function ConfirmationBody({ ticketId, reference }: { ticketId: string; reference
             </div>
             <div className="relative flex flex-col items-center justify-center gap-2 border-t-2 border-dashed border-white/12 px-6 py-6 text-center sm:border-t-0 sm:border-l-2">
               <Ticket className="size-7 text-brand" />
-              <p className="text-[0.65rem] font-bold tracking-[0.24em] text-white/45 uppercase">
+              <p className="text-[0.65rem] font-bold tracking-[0.24em] text-white/55 uppercase">
                 Pass number
               </p>
               <p className="font-mono text-lg font-semibold tracking-wider">
@@ -283,7 +283,7 @@ function ConfirmationBody({ ticketId, reference }: { ticketId: string; reference
                 },
               ].map((item, index) => (
                 <li key={item.title} className="rounded-2xl border border-white/8 p-5">
-                  <span className="flex items-center gap-2 text-xs font-bold text-white/45">
+                  <span className="flex items-center gap-2 text-xs font-bold text-white/55">
                     <item.icon className="size-4 text-brand" />
                     {String(index + 1).padStart(2, "0")}
                   </span>

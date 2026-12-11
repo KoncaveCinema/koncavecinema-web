@@ -55,7 +55,7 @@ export function RefundsPage() {
           >
             {payment.member.email}
           </Link>
-          <span className="block truncate font-mono text-xs font-normal text-white/40">
+          <span className="block truncate font-mono text-xs font-normal text-white/55">
             {payment.reference}
           </span>
         </span>
@@ -67,7 +67,7 @@ export function RefundsPage() {
       cell: (payment) => (
         <span>
           {payment.showtime.movie.title}
-          <span className="block text-xs text-white/45">
+          <span className="block text-xs text-white/55">
             {formatLagosDateTime(payment.showtime.startTime)}
           </span>
         </span>
@@ -108,7 +108,7 @@ export function RefundsPage() {
             cell: (payment) => (
               <span>
                 {payment.refund?.sentAt && formatLagosDateTime(payment.refund.sentAt)}
-                <span className="block text-xs text-white/45">
+                <span className="block text-xs text-white/55">
                   Waiting for Paystack&apos;s answer
                 </span>
               </span>
@@ -122,7 +122,7 @@ export function RefundsPage() {
                 {payment.refund?.refundedAt && formatLagosDate(payment.refund.refundedAt)}
                 {payment.refund?.note && (
                   <span
-                    className="block max-w-56 truncate text-xs text-white/45"
+                    className="block max-w-56 truncate text-xs text-white/55"
                     title={payment.refund.note}
                   >
                     {payment.refund.note}

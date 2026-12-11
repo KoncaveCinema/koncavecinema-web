@@ -30,7 +30,7 @@ function Calendar({
         month_caption: "flex h-8 items-center justify-center",
         caption_label: "text-sm font-semibold",
         weekdays: "flex",
-        weekday: "w-9 text-[0.7rem] font-medium text-white/45",
+        weekday: "w-9 text-[0.7rem] font-medium text-white/55",
         week: "mt-1 flex w-full",
         day: "relative size-9 p-0 text-center text-sm",
         day_button:

@@ -242,7 +242,7 @@ function ShowtimeForm({
             onChange={(event) => setPrice(event.target.value)}
             className={cn(fieldClass, "mt-2")}
           />
-          <p className="mt-1.5 text-xs text-white/45">Per seat, before fees.</p>
+          <p className="mt-1.5 text-xs text-white/55">Per seat, before fees.</p>
         </div>
         {startsAt && runtime && (
           <p className="rounded-lg bg-white/4 px-3 py-2 text-xs text-white/60">

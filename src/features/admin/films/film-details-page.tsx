@@ -146,7 +146,7 @@ function Readiness({ film }: { film: AdminFilm }) {
         {readinessGroups(film).map((group) => (
           <section key={group.title} aria-label={group.title}>
             <p className="text-xs font-semibold tracking-wide text-white/70">{group.title}</p>
-            <p className="mt-0.5 text-xs text-white/45">{group.hint}</p>
+            <p className="mt-0.5 text-xs text-white/55">{group.hint}</p>
             <ReadinessList items={group.items} />
           </section>
         ))}
@@ -242,7 +242,7 @@ function Details({ film }: { film: AdminFilm }) {
         <dl className="grid gap-x-8 gap-y-5 text-sm sm:grid-cols-2">
           {rows.map((row) => (
             <div key={row.label} className={row.wide ? "sm:col-span-2" : undefined}>
-              <dt className="text-xs text-white/45">{row.label}</dt>
+              <dt className="text-xs text-white/55">{row.label}</dt>
               <dd className="mt-1 text-pretty text-white/85">{row.value}</dd>
             </div>
           ))}
@@ -412,7 +412,7 @@ function Revenue({ film }: { film: AdminFilm }) {
       <dl className="grid grid-cols-2 gap-6 lg:grid-cols-4">
         {figures.map((figure) => (
           <div key={figure.label}>
-            <dt className="text-xs text-white/45">{figure.label}</dt>
+            <dt className="text-xs text-white/55">{figure.label}</dt>
             <dd className="mt-1.5 font-display text-xl font-black tabular-nums">
               {formatMoney(figure.value)}
             </dd>

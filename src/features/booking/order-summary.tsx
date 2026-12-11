@@ -36,17 +36,17 @@ export function OrderSummaryContent({ ticket }: { ticket: TicketDetail }) {
 
       <dl className="grid grid-cols-2 gap-4 border-t border-white/8 pt-4 text-sm">
         <div>
-          <dt className="text-xs text-white/45">Room</dt>
+          <dt className="text-xs text-white/55">Room</dt>
           <dd className="mt-1 font-medium">{hall?.name ?? ticket.tier}</dd>
         </div>
         <div>
-          <dt className="text-xs text-white/45">Pass</dt>
+          <dt className="text-xs text-white/55">Pass</dt>
           <dd className="mt-1 font-mono text-[0.8rem] font-medium">{ticket.seatIdentifier}</dd>
         </div>
       </dl>
 
       <div className="border-t border-white/8 pt-4">
-        <p className="mb-2.5 text-[0.65rem] font-bold tracking-[0.24em] text-white/40 uppercase">
+        <p className="mb-2.5 text-[0.65rem] font-bold tracking-[0.24em] text-white/55 uppercase">
           Ticket
         </p>
         <PriceBreakdown pricing={pricing} showTotal={false} />

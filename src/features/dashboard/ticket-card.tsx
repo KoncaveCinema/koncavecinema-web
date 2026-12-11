@@ -78,7 +78,7 @@ export function TicketCard({ ticket }: { ticket: TicketDetail }) {
 
       {/* Admission and film */}
       <div className="flex min-w-0 flex-col justify-center gap-1.5 px-4 py-4 sm:px-6">
-        <p className="text-[0.62rem] font-bold tracking-[0.26em] text-brand uppercase">
+        <p className="text-[0.62rem] font-bold tracking-[0.26em] text-brand-text uppercase">
           Admit · {roomName(ticket.tier)}
         </p>
         <h3 className="font-display text-lg leading-tight font-extrabold sm:text-xl">
@@ -111,7 +111,7 @@ export function TicketCard({ ticket }: { ticket: TicketDetail }) {
           <StatusBadge kind={view.badge.kind} status={view.badge.status} label={label} />
           {view.note && <p className="text-xs font-medium text-white/60">{view.note}</p>}
         </div>
-        <p className="font-mono text-xs tracking-wider text-white/45">{ticket.seatIdentifier}</p>
+        <p className="font-mono text-xs tracking-wider text-white/55">{ticket.seatIdentifier}</p>
         {action}
       </div>
     </article>

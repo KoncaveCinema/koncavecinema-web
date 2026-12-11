@@ -89,12 +89,12 @@ function Profile({ member }: { member: AdminMember }) {
       <dl className="grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2">
         {rows.map((row) => (
           <div key={row.label}>
-            <dt className="text-xs text-white/45">{row.label}</dt>
+            <dt className="text-xs text-white/55">{row.label}</dt>
             <dd className="mt-1 wrap-break-word">{row.value}</dd>
           </div>
         ))}
         <div>
-          <dt className="text-xs text-white/45">Legal name</dt>
+          <dt className="text-xs text-white/55">Legal name</dt>
           <dd className="mt-1">
             {legalName !== undefined ? (
               (legalName ?? "Not given (identity not verified)")
@@ -104,7 +104,7 @@ function Profile({ member }: { member: AdminMember }) {
                 Reveal legal name
               </Button>
             ) : (
-              <span className="text-white/45">Only the super admin can see it</span>
+              <span className="text-white/55">Only the super admin can see it</span>
             )}
           </dd>
         </div>
@@ -136,7 +136,7 @@ function ChatModeration({ member }: { member: AdminMember }) {
   const bannedAt = member.chatShadowBannedAt;
   return (
     <div>
-      <dt className="text-xs text-white/45">Room chat</dt>
+      <dt className="text-xs text-white/55">Room chat</dt>
       <dd className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
         <span>
           {bannedAt ? `Shadow-banned since ${formatLagosDateTime(bannedAt)}` : "Chats normally"}
@@ -198,7 +198,7 @@ export function TwoFactorSignIn({ member }: { member: AdminMember }) {
   const name = member.publicScreenAlias ?? member.email;
   return (
     <div>
-      <dt className="text-xs text-white/45">Two-factor sign-in</dt>
+      <dt className="text-xs text-white/55">Two-factor sign-in</dt>
       <dd className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
         <span>{member.twoFactorEnabled ? "On" : "Off"}</span>
         {member.twoFactorEnabled && (
@@ -400,7 +400,7 @@ function MemberDetail({ data }: { data: AdminMember }) {
                 >
                   <span className="min-w-0">
                     <span className="block">{browserSummary(entry.userAgent)}</span>
-                    <span className="block text-xs text-white/45">
+                    <span className="block text-xs text-white/55">
                       {entry.ipAddress ?? "Unknown address"} ·{" "}
                       {formatLagosDateTime(entry.timestamp)}
                     </span>

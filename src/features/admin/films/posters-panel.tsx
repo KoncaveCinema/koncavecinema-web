@@ -57,7 +57,7 @@ function PosterSlot({ film, slot }: { film: AdminFilm; slot: (typeof SLOTS)[numb
     <div>
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-semibold">{slot.label}</p>
-        <p className="text-xs text-white/40">JPEG, PNG or WebP · 5 MB</p>
+        <p className="text-xs text-white/55">JPEG, PNG or WebP · 5 MB</p>
       </div>
       <button
         type="button"
@@ -91,7 +91,7 @@ function PosterSlot({ film, slot }: { film: AdminFilm; slot: (typeof SLOTS)[numb
           </span>
         )}
       </button>
-      <p className="mt-2 text-xs text-white/45">{slot.hint}</p>
+      <p className="mt-2 text-xs text-white/55">{slot.hint}</p>
 
       <ImageUploadDialog
         open={choosing}

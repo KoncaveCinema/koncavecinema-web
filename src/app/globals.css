@@ -19,6 +19,10 @@
 
   /* Brand */
   --color-brand: #d60211;
+  /* The brand red for small text: #d60211 reads at only 3.2 to 3.9:1 on our dark surfaces,
+     under the 4.5:1 small text needs; this one reads at 5 to 6:1. Icons, buttons and large
+     headings keep the brand red */
+  --color-brand-text: #ff3b47;
   --color-crimson: #970001;
   --color-brand-foreground: #ffffff;
 
@@ -604,7 +608,7 @@
     text-decoration-color: var(--color-brand);
     text-underline-offset: 3px;
     &:hover {
-      color: var(--color-brand);
+      color: var(--color-brand-text);
     }
   }
   & :where(ul, ol):not(:where(.not-prose *)) {

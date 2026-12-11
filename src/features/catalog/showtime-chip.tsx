@@ -57,7 +57,7 @@ export function ShowtimeChip({
       {withDay && (
         <span
           suppressHydrationWarning
-          className="text-[0.6rem] font-bold tracking-[0.14em] whitespace-nowrap text-white/45 uppercase"
+          className="text-[0.6rem] font-bold tracking-[0.14em] whitespace-nowrap text-white/55 uppercase"
         >
           {day}
         </span>

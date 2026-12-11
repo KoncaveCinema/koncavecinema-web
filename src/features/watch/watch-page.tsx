@@ -491,7 +491,7 @@ function WatchRoom({ params }: { params: Promise<{ ticketId: string }> }) {
         )}
       </main>
 
-      <footer className="flex flex-col items-center gap-4 px-4 py-6 text-center text-xs text-white/40">
+      <footer className="flex flex-col items-center gap-4 px-4 py-6 text-center text-xs text-white/55">
         <p>
           <a href="https://db-ip.com" className="underline-offset-4 hover:underline">
             IP Geolocation by DB-IP
