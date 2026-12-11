@@ -31,10 +31,10 @@ export function cardFacts(film: CatalogFilm): string[] {
   ].filter((fact): fact is string => fact !== null);
 }
 
-/** The synopsis as its paragraphs: split on blank lines, plain text */
+/** The synopsis as its paragraphs: every line break starts one (staff paste them that way), plain text */
 export function synopsisParagraphs(synopsis: string): string[] {
   return synopsis
-    .split(/\n\s*\n/)
+    .split(/\r?\n/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
 }

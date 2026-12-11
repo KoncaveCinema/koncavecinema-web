@@ -17,7 +17,8 @@ const older: FilmDetail = {
   id: "f1",
   slug: "ember-and-ash",
   title: "Ember and Ash",
-  synopsis: "A family secret surfaces.\n\nOn the night of a wedding, nothing stays hidden.",
+  // Paragraphs as staff paste them: one per line, sometimes with a blank line between
+  synopsis: "A family secret surfaces.\nOn the night of a wedding,\n\nnothing stays hidden.",
   durationMinutes: 112,
   ageRating: "FIFTEEN_PLUS",
   producerName: "Koncave Originals",
@@ -65,10 +66,11 @@ describe("film details on the public pages", () => {
     expect(cardFacts(older)).toEqual(["1h 52m", "Koncave Originals"]);
   });
 
-  it("splits the synopsis into its paragraphs", () => {
+  it("starts a paragraph at every line break, skipping blank lines", () => {
     expect(synopsisParagraphs(older.synopsis)).toEqual([
       "A family secret surfaces.",
-      "On the night of a wedding, nothing stays hidden.",
+      "On the night of a wedding,",
+      "nothing stays hidden.",
     ]);
   });
 
