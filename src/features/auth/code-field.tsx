@@ -1,11 +1,14 @@
 // Client code without its own "use client": only client forms import it, so its callbacks never
 // cross from the server.
 
+import { useEffect, useRef } from "react";
+
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
 /**
  * Six digits in six separate boxes, centred, for the emailed code and the authenticator app's.
- * Digits only, a pasted code fills every box, and phones offer the code from the message.
+ * Digits only, a pasted code fills every box, and phones offer the code from the message. Ready
+ * to type into as soon as it shows, and again after a code was checked.
  */
 export function CodeField({
   id,
@@ -23,8 +26,15 @@ export function CodeField({
   disabled?: boolean;
   invalid?: boolean;
 }) {
+  const input = useRef<HTMLInputElement>(null);
+  // On arrival, and when checking ends (a refused code): disabling the boxes dropped their focus
+  useEffect(() => {
+    if (!disabled) input.current?.focus();
+  }, [disabled]);
+
   return (
     <InputOTP
+      ref={input}
       id={id}
       maxLength={6}
       pattern="^[0-9]*$"

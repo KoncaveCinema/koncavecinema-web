@@ -145,6 +145,7 @@ export function TwoFactorStep({
             {recovery ? (
               <input
                 id="two-factor-code"
+                autoFocus
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}

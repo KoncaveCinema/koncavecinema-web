@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Check, MailCheck, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Controller, useForm } from "react-hook-form";
 
@@ -61,12 +61,17 @@ export function IdentityCheck({ onVerified }: { onVerified: () => void }) {
     handleSubmit,
     resetField,
     reset,
+    setFocus,
     formState: { errors, isSubmitting, isValid },
   } = useForm<VerifyIdentityValues>({
     resolver: zodResolver(verifyIdentitySchema),
     mode: "onTouched",
     defaultValues: { otp: "", legalFullName: "", publicScreenAlias: alias ? undefined : "" },
   });
+  // The code boxes open once the code is sent: ready to type into from then on
+  useEffect(() => {
+    if (sentTo) setFocus("otp");
+  }, [sentTo, setFocus]);
   // A phone number, a legal name, a code: none of it waits for the next visit
   useClearOnLeave(() => {
     reset();
@@ -224,6 +229,7 @@ export function IdentityCheck({ onVerified }: { onVerified: () => void }) {
               name="otp"
               render={({ field }) => (
                 <InputOTP
+                  ref={field.ref}
                   id="kyc-otp"
                   maxLength={6}
                   inputMode="numeric"
