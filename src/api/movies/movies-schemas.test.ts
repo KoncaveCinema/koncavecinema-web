@@ -84,6 +84,18 @@ describe("movies schemas", () => {
     expect(featuredFilmSchema.safeParse({ ...listItem, featuredUntil: null }).success).toBe(false);
   });
 
+  it("accept a film with a distributor and no producer, and today's reply without one", () => {
+    const distributed = movieListItemSchema.parse({
+      ...listItem,
+      producerName: null,
+      distributorName: "Silverbird Distribution",
+    });
+    expect(distributed.producerName).toBeNull();
+    expect(distributed.distributorName).toBe("Silverbird Distribution");
+    // The API before distributors leaves the key out
+    expect(movieListItemSchema.parse(listItem).distributorName).toBeNull();
+  });
+
   it("accept a film page with its credits, and one without any", () => {
     const credited = {
       ...film,

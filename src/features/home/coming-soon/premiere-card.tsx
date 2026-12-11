@@ -7,6 +7,7 @@ import { AddToCalendar } from "@/components/cinema/add-to-calendar";
 import { RatingBadge } from "@/components/cinema/badges";
 import { TrailerButton } from "@/components/cinema/trailer-button";
 import { Button } from "@/components/ui/button";
+import { madeBy } from "@/features/catalog/film-credits";
 import { sortedShowtimes } from "@/features/catalog/screening";
 import type { CatalogFilm } from "@/features/catalog/types";
 import { formatShortDate } from "@/lib/format";
@@ -57,7 +58,7 @@ function PosterCard({
             {film.title}
           </Link>
         </h3>
-        <p className="mt-1 text-sm text-white/70">{film.producerName}</p>
+        <p className="mt-1 text-sm text-white/70">{madeBy(film)}</p>
         {/* Revealed on hover where hovering exists; always visible on touch screens */}
         <div className="relative z-10 mt-4 flex gap-2 transition-all duration-300 [@media(hover:hover)]:translate-y-2 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:translate-y-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100">
           {children}

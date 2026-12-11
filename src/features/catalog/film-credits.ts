@@ -9,13 +9,22 @@ import type { CatalogFilm, FilmDetail } from "./types";
  * one may be unset on an older film: each helper leaves out what is missing, never shows a gap.
  */
 
+/** Who brought the film, for one short line: the producer, or "Distributed by …" without one */
+export function madeBy(film: {
+  producerName: string | null;
+  distributorName: string | null;
+}): string | null {
+  if (film.producerName) return film.producerName;
+  return film.distributorName ? `Distributed by ${film.distributorName}` : null;
+}
+
 /** The line under a film's title: year · runtime · rating · producer, whichever are set */
 export function filmFacts(film: CatalogFilm): string[] {
   return [
     film.releaseYear ? String(film.releaseYear) : null,
     formatRuntime(film.durationMinutes),
     `NFVCB ${ratingLabel(film.ageRating)}`,
-    film.producerName || null,
+    madeBy(film),
   ].filter((fact): fact is string => fact !== null);
 }
 
@@ -27,7 +36,7 @@ export function cardFacts(film: CatalogFilm): string[] {
   return [
     film.releaseYear ? String(film.releaseYear) : null,
     formatRuntime(film.durationMinutes),
-    film.genres.length > 0 ? film.genres.slice(0, 2).join(", ") : film.producerName || null,
+    film.genres.length > 0 ? film.genres.slice(0, 2).join(", ") : madeBy(film),
   ].filter((fact): fact is string => fact !== null);
 }
 
@@ -63,6 +72,8 @@ export function movieStructuredData(film: FilmDetail): object {
     ...(film.languages.length > 0 && { inLanguage: film.languages }),
     ...(directors.length > 0 && { director: directors.map((credit) => person(credit.name)) }),
     ...(film.cast.length > 0 && { actor: film.cast.map((credit) => person(credit.name)) }),
-    productionCompany: { "@type": "Organization", name: film.producerName },
+    ...(film.producerName && {
+      productionCompany: { "@type": "Organization", name: film.producerName },
+    }),
   };
 }

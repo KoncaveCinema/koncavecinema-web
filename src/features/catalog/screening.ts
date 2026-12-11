@@ -36,9 +36,13 @@ export function splitTitle(title: string): { lead: string; accent: string } {
   return { lead: words.slice(0, -1).join(" "), accent: words.at(-1)! };
 }
 
-/** "A Harmattan Pictures production": the credit the API provides. */
+/**
+ * "A Harmattan Pictures production", or "Distributed by Silverbird" when the producer isn't
+ * known: the credit the API provides. Every film has at least one of the two
+ */
 export function creditLine(film: CatalogFilm): string {
-  return `A ${film.producerName} production`;
+  if (film.producerName) return `A ${film.producerName} production`;
+  return film.distributorName ? `Distributed by ${film.distributorName}` : "A Koncave premiere";
 }
 
 const WEEK_MS = 7 * 24 * 60 * 60_000;

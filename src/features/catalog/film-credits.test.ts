@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   cardFacts,
+  madeBy,
   crewByRole,
   filmFacts,
   movieStructuredData,
@@ -22,6 +23,7 @@ const older: FilmDetail = {
   durationMinutes: 112,
   ageRating: "FIFTEEN_PLUS",
   producerName: "Koncave Originals",
+  distributorName: null,
   status: "PUBLISHED",
   trailerUrl: null,
   tagline: null,
@@ -64,6 +66,18 @@ describe("film details on the public pages", () => {
   it("gives cards the year and two genres, and older films their producer as before", () => {
     expect(cardFacts(credited)).toEqual(["2026", "1h 52m", "Historical, Drama"]);
     expect(cardFacts(older)).toEqual(["1h 52m", "Koncave Originals"]);
+  });
+
+  it("names the producer, or the distributor when the producer isn't known, never null", () => {
+    expect(madeBy(older)).toBe("Koncave Originals");
+    expect(madeBy({ producerName: null, distributorName: "Silverbird" })).toBe(
+      "Distributed by Silverbird",
+    );
+    expect(madeBy({ producerName: "Koncave", distributorName: "Silverbird" })).toBe("Koncave");
+    expect(madeBy({ producerName: null, distributorName: null })).toBeNull();
+    const distributed = { ...older, producerName: null, distributorName: "Silverbird" };
+    expect(cardFacts(distributed)).toEqual(["1h 52m", "Distributed by Silverbird"]);
+    expect(movieStructuredData(distributed)).not.toHaveProperty("productionCompany");
   });
 
   it("starts a paragraph at every line break, skipping blank lines", () => {

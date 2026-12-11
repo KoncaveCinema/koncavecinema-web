@@ -52,7 +52,10 @@ const filmFields = {
   synopsis: z.string(),
   durationMinutes: z.number(),
   ageRating: ageRatingSchema,
-  producerName: z.string(),
+  // Who brought the film: at least one of the two, either may be null (API feat/film-distributor).
+  // An API without distributors yet leaves the key out: read as none
+  producerName: z.string().nullable(),
+  distributorName: z.string().nullable().default(null),
   /** Empty until a trailer is attached */
   trailerStreamUrl: z.string(),
   posterLandscape: z.string(),

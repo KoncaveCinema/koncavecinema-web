@@ -7,6 +7,7 @@ import { LocalTime, ScreeningStatus } from "@/components/cinema/live-time";
 import { HeroStage } from "@/components/cinema/hero-stage";
 import { TrailerButton } from "@/components/cinema/trailer-button";
 import { Button } from "@/components/ui/button";
+import { madeBy } from "@/features/catalog/film-credits";
 import { sortedShowtimes, splitTitle } from "@/features/catalog/screening";
 import type { CatalogFilm } from "@/features/catalog/types";
 import { formatMoney, formatRuntime } from "@/lib/format";
@@ -61,10 +62,14 @@ export function FeaturedSlide({ film, priority }: { film: CatalogFilm; priority:
             </span>
             <span aria-hidden="true">·</span>
             <span>{formatRuntime(film.durationMinutes)}</span>
-            <span aria-hidden="true" className="hidden sm:inline">
-              ·
-            </span>
-            <span className="hidden sm:inline">{film.producerName}</span>
+            {madeBy(film) && (
+              <>
+                <span aria-hidden="true" className="hidden sm:inline">
+                  ·
+                </span>
+                <span className="hidden sm:inline">{madeBy(film)}</span>
+              </>
+            )}
           </p>
         )}
 
