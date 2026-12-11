@@ -5,22 +5,29 @@ import { useSession } from "@/features/auth/session";
 
 import { dataCollection, keepReportable } from "./report";
 
+/** Sentry's defaults that aren't error reporting: performance tracing and session counting */
+const UNWANTED = new Set(["BrowserTracing", "BrowserSession"]);
+
 /**
  * Starts Sentry in the browser. `instrumentation-client.ts` fetches this module once the page has
  * loaded, so Sentry never weighs on the first load; an error in the first moments of a visit,
  * before it arrives, goes unreported.
  *
- * Errors only: no performance tracing and no session replay. No personal data either: the
- * member's ID identifies the account, never their email, name or IP address.
+ * Errors only: no performance tracing, no session replay, and no session counting (which would
+ * send a message on every page load). No personal data either: the member's ID identifies the
+ * account, never their email, name or IP address.
+ *
+ * Reports go to this site, which forwards them to Sentry (`serveTunnelIntegration` in
+ * `instrumentation.ts`): ad blockers drop requests to Sentry's own address, not to ours.
  */
 export function startMonitoring(): void {
   Sentry.init({
     dsn: env.NEXT_PUBLIC_SENTRY_DSN,
     environment: env.NEXT_PUBLIC_VERCEL_ENV ?? "development",
     release: env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA,
+    tunnel: true,
     dataCollection,
-    integrations: (defaults) =>
-      defaults.filter((integration) => integration.name !== "BrowserTracing"),
+    integrations: (defaults) => defaults.filter((integration) => !UNWANTED.has(integration.name)),
     beforeSend: keepReportable,
   });
 
