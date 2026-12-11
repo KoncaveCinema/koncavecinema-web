@@ -5,8 +5,8 @@ import { ViewTransition } from "react";
 
 import { RatingBadge } from "@/components/cinema/badges";
 import { ScreeningStatus } from "@/components/cinema/live-time";
-import { formatRuntime } from "@/lib/format";
 
+import { cardFacts } from "./film-credits";
 import { filmArtTransition, lowestPrice, sortedShowtimes } from "./screening";
 import { ShowtimeChip } from "./showtime-chip";
 import type { CatalogFilm } from "./types";
@@ -18,7 +18,8 @@ import type { CatalogFilm } from "./types";
 export function FeaturedFilm({ film }: { film: CatalogFilm }) {
   const showtimes = sortedShowtimes(film);
   const next = showtimes[0];
-  const logline = film.synopsis.split(/(?<=[.!?])\s+/)[0] ?? film.synopsis;
+  // The film's tagline, or else the synopsis's first sentence
+  const logline = film.tagline ?? film.synopsis.split(/(?<=[.!?])\s+/)[0] ?? film.synopsis;
 
   return (
     <article className="relative isolate overflow-hidden rounded-3xl bg-surface-1 ring-1 ring-white/8">
@@ -51,9 +52,7 @@ export function FeaturedFilm({ film }: { film: CatalogFilm }) {
         <h2 className="mt-4 font-display text-[clamp(2rem,4vw,3.5rem)]/[0.95] font-black text-balance uppercase">
           {film.title}
         </h2>
-        <p className="mt-3 text-sm text-white/55">
-          {formatRuntime(film.durationMinutes)} · {film.producerName}
-        </p>
+        <p className="mt-3 text-sm text-white/55">{cardFacts(film).join(" · ")}</p>
         <p className="mt-4 line-clamp-3 max-w-lg leading-relaxed text-white/80">{logline}</p>
         {showtimes.length > 0 && (
           <ul className="mt-7 flex flex-wrap gap-2.5" aria-label={`Showtimes for ${film.title}`}>

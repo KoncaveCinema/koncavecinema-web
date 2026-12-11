@@ -4,9 +4,10 @@ import { ViewTransition } from "react";
 
 import { RatingBadge } from "@/components/cinema/badges";
 import { ScreeningStatus } from "@/components/cinema/live-time";
-import { formatMoney, formatRuntime } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+import { cardFacts } from "./film-credits";
 import { filmArtTransition, lowestPrice, sortedShowtimes } from "./screening";
 import { ShowtimeChip } from "./showtime-chip";
 import type { CatalogFilm } from "./types";
@@ -63,7 +64,7 @@ export function MovieCard({
             {film.title}
           </h3>
           <p className="mt-1 text-xs text-white/65">
-            {formatRuntime(film.durationMinutes)} · {film.producerName}
+            {cardFacts(film).join(" · ")}
             {price && (
               <span className="tabular-nums">
                 {" "}

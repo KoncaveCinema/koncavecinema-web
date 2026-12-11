@@ -42,7 +42,7 @@ export function FeaturedSlide({ film, priority }: { film: CatalogFilm; priority:
           className="mt-3.5 line-clamp-2 max-w-xl animate-rise text-sm leading-relaxed text-pretty text-white/75 sm:mt-7 sm:line-clamp-3 sm:text-base lg:text-lg"
           style={stagger(2)}
         >
-          {film.synopsis}
+          {film.tagline ?? film.synopsis}
         </p>
 
         {(next !== undefined || comingSoon) && (
