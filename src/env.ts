@@ -31,6 +31,9 @@ export const env = createEnv({
     NEXT_PUBLIC_APP_URL: baseUrl,
     // Base URL of koncavecinema-api including its global prefix, e.g. http://localhost:3000/api
     NEXT_PUBLIC_API_URL: baseUrl,
+    // The OAuth client ID of "Sign in with Google": the same value as the API's GOOGLE_CLIENT_ID
+    // (not a secret). Unset, the Google button isn't shown and email sign-in works alone
+    NEXT_PUBLIC_GOOGLE_CLIENT_ID: z.string().optional(),
   },
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
@@ -40,6 +43,7 @@ export const env = createEnv({
     STAGING_PASSWORD: process.env.STAGING_PASSWORD,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+    NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
   },
   emptyStringAsUndefined: true,
   // Lets tooling (lint, unit tests) import modules without a full environment

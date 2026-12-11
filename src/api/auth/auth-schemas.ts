@@ -24,6 +24,10 @@ export const userProfileSchema = z.object({
   emailVerified: z.boolean(),
   /** Sign-in asks for an authenticator code; required for staff */
   twoFactorEnabled: z.boolean(),
+  /** False for an account created with Google that never set one (dev 1fe1309) */
+  hasPassword: z.boolean(),
+  /** The account can sign in with Google */
+  googleLinked: z.boolean(),
   createdAt: z.iso.datetime(),
   /** When the screen alias may next change (once every 30 days); null when it may change now */
   aliasChangeableAt: z.iso.datetime().nullable(),

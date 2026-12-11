@@ -12,6 +12,8 @@ const profile = {
   createdAt: "2026-09-22T18:00:00.000Z",
   emailVerified: true,
   twoFactorEnabled: false,
+  hasPassword: true,
+  googleLinked: false,
   aliasChangeableAt: null,
 };
 

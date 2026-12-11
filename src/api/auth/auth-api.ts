@@ -76,6 +76,37 @@ export async function signIn(email: string, password: string): Promise<SignInOut
 }
 
 /**
+ * POST /auth/google with the code from Google's popup: answers like `signIn`. A new member is
+ * refused with GOOGLE_SIGNUP_DETAILS_REQUIRED (`details.email`, `details.minimumAge`,
+ * `details.signUpToken`); `finishGoogleSignUp` takes it from there. A code works once and is
+ * never resent. The API refuses a code without the X-Requested-With header (403).
+ */
+export async function signInWithGoogle(code: string): Promise<SignInOutcome> {
+  return signInOutcome(
+    await http({
+      url: "/auth/google",
+      method: "POST",
+      data: { code },
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+    }),
+  );
+}
+
+/**
+ * POST /auth/google with the sign-up token, the terms and the age, as at email sign-up. The token
+ * works once, for 15 minutes; after an AGE_CONFIRMATION_REQUIRED it still works. Expired or used:
+ * GOOGLE_CREDENTIAL_INVALID, and the person picks their Google account again.
+ */
+export async function finishGoogleSignUp(
+  signUpToken: string,
+  signUp: { acceptedTermsVersion: string; confirmedMinimumAge: number },
+): Promise<SignInOutcome> {
+  return signInOutcome(
+    await http({ url: "/auth/google", method: "POST", data: { signUpToken, ...signUp } }),
+  );
+}
+
+/**
  * POST /auth/login/two-factor: the second step, with the 6 digits from the authenticator app or
  * a recovery code (case and the dash don't matter). The challenge works once
  */

@@ -3,8 +3,10 @@
 import { Check, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { forwardRef, useState, type ComponentProps, type ReactNode } from "react";
+import { Controller, type Control, type FieldValues, type Path } from "react-hook-form";
 
-import { ErrorCode, toApiError } from "@/api";
+import { ErrorCode, toApiError, type ApiError } from "@/api";
+import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
 import { PASSWORD_RULES } from "./schemas";
@@ -67,6 +69,105 @@ export function signInFailure(error: unknown): ReactNode {
     return "We couldn't reach Koncave Cinema. Check your connection and try again.";
   }
   return "We couldn't sign you in just now. Please try again.";
+}
+
+/** AGE_CONFIRMATION_REQUIRED, from email or Google sign-up: the minimum was raised since the page loaded */
+export function ageRefusal(error: ApiError): string {
+  const age = error.details?.minimumAge;
+  return typeof age === "number"
+    ? `You must be ${age} or older to create an account.`
+    : "You must be old enough to create an account. Reload the page and try again.";
+}
+
+/** A required tick box, with its label beside it */
+export function ConsentBox<T extends FieldValues>({
+  control,
+  name,
+  invalid,
+  children,
+}: {
+  control: Control<T>;
+  name: Path<T>;
+  invalid: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/2 p-4 text-sm text-muted-foreground transition-colors has-data-[state=checked]:border-white/25">
+      <Controller
+        control={control}
+        name={name}
+        render={({ field: box }) => (
+          <Checkbox
+            id={name}
+            ref={box.ref}
+            checked={box.value === true}
+            onCheckedChange={(checked) => box.onChange(checked === true)}
+            onBlur={box.onBlur}
+            aria-invalid={invalid ? true : undefined}
+            className="mt-0.5"
+          />
+        )}
+      />
+      <label htmlFor={name} className="cursor-pointer">
+        {children}
+      </label>
+    </div>
+  );
+}
+
+/** The terms box's words, the same for email and Google sign-up */
+export function TermsConsentLabel() {
+  return (
+    <>
+      I agree to the{" "}
+      <Link href="/terms" className="text-foreground underline">
+        Terms of service
+      </Link>{" "}
+      and{" "}
+      <Link href="/refunds" className="text-foreground underline">
+        Refund policy
+      </Link>
+      , and have read the{" "}
+      <Link href="/privacy" className="text-foreground underline">
+        Privacy policy
+      </Link>
+      .
+    </>
+  );
+}
+
+/**
+ * For an account made with Google that has no password yet (`hasPassword` false): what needs one,
+ * and how to set it. Forgot password emails a link that sets the first one.
+ */
+export function PasswordNeeded({ children }: { children: ReactNode }) {
+  return (
+    <p className="max-w-xl text-sm text-white/65">
+      {children} Set one through{" "}
+      <Link
+        href="/forgot-password"
+        className="font-semibold text-foreground underline decoration-brand underline-offset-4"
+      >
+        Forgot password
+      </Link>
+      : we&rsquo;ll email you a link.
+    </p>
+  );
+}
+
+/** PASSWORD_NOT_SET: the account has no password (made with Google), or it was removed */
+export const PASSWORD_NOT_SET_MESSAGE =
+  "Your account doesn't have a password yet. Set one through Forgot password, then try again.";
+
+/** "or", between Google's button and the email form */
+export function OrDivider() {
+  return (
+    <div className="flex items-center gap-4 text-xs text-white/45" aria-hidden="true">
+      <span className="h-px flex-1 bg-white/10" />
+      or
+      <span className="h-px flex-1 bg-white/10" />
+    </div>
+  );
 }
 
 /** A password field with a show/hide toggle */

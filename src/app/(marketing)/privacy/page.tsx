@@ -29,6 +29,10 @@ const collected = (age: number | null) => [
     what: "Email address, password, screen alias",
     why: "To create and secure your account and email you",
   },
+  {
+    what: "If you sign in with Google: your Google account ID and email",
+    why: "To sign you in",
+  },
   { what: "Your acceptance of the terms, and when", why: "To show what you agreed to" },
   {
     what: age
@@ -167,6 +171,13 @@ export default async function PrivacyPolicyPage() {
           requires, such as contractual protections with each provider. If you&rsquo;d like to know
           which companies we use, ask us at <PrivacyEmail />. We may also disclose data where the
           law requires it, for example to a court or regulator.
+        </p>
+        <p>
+          If you sign in with Google, Google handles that sign-in under its own{" "}
+          <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">
+            privacy policy
+          </a>
+          . It tells us your Google account ID and email address, and nothing else.
         </p>
       </section>
 

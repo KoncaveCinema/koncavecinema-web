@@ -38,6 +38,8 @@ const person = (overrides: Partial<UserProfile> = {}): UserProfile => ({
   role: "VIEWER",
   emailVerified: true,
   twoFactorEnabled: false,
+  hasPassword: true,
+  googleLinked: false,
   createdAt: "2026-09-22T18:00:00.000Z",
   aliasChangeableAt: null,
   ...overrides,

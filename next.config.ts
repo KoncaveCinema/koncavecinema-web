@@ -22,10 +22,12 @@ const toolbar = (...hosts: string[]) =>
 // Mux serves the stream, the DRM licence and the storyboards; litix.io is Mux's playback
 // analytics; storage.googleapis.com receives the console's video uploads.
 // The API's websocket carries the rooms' chat; LiveKit Cloud carries suite voice (its audio
-// itself goes over WebRTC, which the policy doesn't govern).
+// itself goes over WebRTC, which the policy doesn't govern). Google's sign-in loads its script
+// from accounts.google.com/gsi; its popup is a window of its own, outside the policy.
+const GOOGLE_SIGN_IN = "https://accounts.google.com/gsi/";
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}${toolbar()}`,
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""} ${GOOGLE_SIGN_IN}client${toolbar()}`,
   `style-src 'self' 'unsafe-inline'${toolbar()}`,
   `img-src 'self' data: blob: ${IMAGE_HOSTS.map((host) => `https://${host}`).join(" ")}${toolbar("https://vercel.com")}`,
   `font-src 'self'${toolbar("https://assets.vercel.com")}`,
@@ -38,6 +40,7 @@ const contentSecurityPolicy = [
     // Suite voice: LiveKit's signalling and its region lookup
     "wss://*.livekit.cloud https://*.livekit.cloud",
     "https://*.mux.com https://*.litix.io https://storage.googleapis.com",
+    GOOGLE_SIGN_IN,
     // Turbopack's hot reload
     dev ? "ws:" : "",
     toolbar("wss://ws-us3.pusher.com").trim(),

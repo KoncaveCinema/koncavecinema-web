@@ -5,11 +5,10 @@ import { ArrowRight, Check, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
-import { Controller, useForm, useWatch, type Control } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { TERMS_VERSION } from "@/features/legal/documents";
 import { ErrorCode, toApiError } from "@/api";
 import { register, requestPasswordReset, resetPassword, signIn } from "@/api/auth/auth-api";
@@ -19,15 +18,19 @@ import { cn } from "@/lib/utils";
 
 import {
   AuthHeading,
+  ConsentBox,
   FieldError,
   FieldLabel,
   FormAlert,
   PasswordChecklist,
   PasswordInput,
+  TermsConsentLabel,
+  ageRefusal,
   fieldClass,
   safeNext,
   signInFailure,
 } from "./form-parts";
+import { FinishGoogleSignUp, GoogleOption, useGoogleSignIn } from "./google-sign-in";
 import {
   forgotPasswordSchema,
   registerSchema,
@@ -50,17 +53,43 @@ function withNext(path: string, next: string | null) {
   return next ? `${path}?next=${encodeURIComponent(next)}` : path;
 }
 
+/**
+ * Signed in, by password, code or Google: the toast, then where the person was going. `home`
+ * matches the page's SignedInRedirect, so the two never send them different ways.
+ */
+function useSignedIn(next: string | null, home?: string) {
+  const router = useRouter();
+  const setUser = useSession((state) => state.setUser);
+  // Signed in, until the next page has loaded: the form stays as it is, its button working
+  const [leaving, startLeaving] = useTransition();
+
+  const signedIn = (user: UserProfile) => {
+    // Said at once, while the next page loads
+    toast.success(user.emailVerified ? "Signed in" : "Signed in. Confirm your email to go on");
+    setUser(user);
+    // Without somewhere to return to: staff go to their console, members to their dashboard
+    const destination = safeNext(next, home ?? (isStaff(user.role) ? "/admin" : "/dashboard"));
+    // Sign-up left at the code step: finish it first, then on to where they were going
+    startLeaving(() =>
+      router.replace(
+        user.emailVerified ? destination : verifyEmailHref(user.email, destination, true),
+      ),
+    );
+  };
+
+  return { signedIn, leaving };
+}
+
 export function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next");
   const afterReset = searchParams.get("reset") === "1";
-  const setUser = useSession((state) => state.setUser);
-  // Signed in, until the next page has loaded: the form stays as it is, its button working
-  const [leaving, startLeaving] = useTransition();
+  const { signedIn, leaving } = useSignedIn(next);
   const [failure, setFailure] = useState<ReactNode>(null);
   // Two-factor sign-in on: the password was right, the app's code comes next
   const codeStep = useCodeStep();
+  const google = useGoogleSignIn({ onSignedIn: signedIn, onChallenge: codeStep.ask });
   const {
     register: field,
     handleSubmit,
@@ -77,26 +106,13 @@ export function SignInForm() {
   useClearOnLeave(() => {
     reset();
     setFailure(null);
+    google.cancel();
   });
 
   // The dashboard (or the page asked for) loads while the member types, so it opens at once
   useEffect(() => {
     router.prefetch(safeNext(next, "/dashboard"));
   }, [next, router]);
-
-  const signedIn = (user: UserProfile) => {
-    // Said at once, while the next page loads
-    toast.success(user.emailVerified ? "Signed in" : "Signed in. Confirm your email to go on");
-    setUser(user);
-    // Without somewhere to return to: staff go to their console, members to their dashboard
-    const destination = safeNext(next, isStaff(user.role) ? "/admin" : "/dashboard");
-    // Sign-up left at the code step: finish it first, then on to where they were going
-    startLeaving(() =>
-      router.replace(
-        user.emailVerified ? destination : verifyEmailHref(user.email, destination, true),
-      ),
-    );
-  };
 
   const onSubmit = async (values: SignInValues) => {
     setFailure(null);
@@ -122,6 +138,9 @@ export function SignInForm() {
     );
   }
 
+  // A new member who chose Google here: the terms and the age, then signed in
+  if (google.signUp) return <FinishGoogleSignUp account={google.signUp} google={google} />;
+
   return (
     <div className="space-y-8">
       <SignedInRedirect next={next} />
@@ -142,6 +161,7 @@ export function SignInForm() {
           Password saved. Sign in to continue.
         </p>
       )}
+      <GoogleOption google={google} label="Continue with Google" />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
         <div>
           <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -200,61 +220,24 @@ export function registerFailure(error: unknown): string {
   if (apiError.is(ErrorCode.EMAIL_ALREADY_REGISTERED)) {
     return "An account already uses that email. Sign in instead.";
   }
-  if (apiError.is(ErrorCode.AGE_CONFIRMATION_REQUIRED)) {
-    // The minimum was raised since the page loaded
-    const age = apiError.details?.minimumAge;
-    return typeof age === "number"
-      ? `You must be ${age} or older to create an account.`
-      : "You must be old enough to create an account. Reload the page and try again.";
-  }
+  if (apiError.is(ErrorCode.AGE_CONFIRMATION_REQUIRED)) return ageRefusal(apiError);
   if (apiError.is(ErrorCode.VALIDATION_FAILED)) return apiError.messages.join(" ");
   return "We couldn't create your account just now. Please try again.";
 }
 
-/** A required tick box, with its label beside it */
-function ConsentBox({
-  control,
-  name,
-  invalid,
-  children,
-}: {
-  control: Control<RegisterValues>;
-  name: "acceptTerms" | "confirmAge";
-  invalid: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/2 p-4 text-sm text-muted-foreground transition-colors has-data-[state=checked]:border-white/25">
-      <Controller
-        control={control}
-        name={name}
-        render={({ field: box }) => (
-          <Checkbox
-            id={name}
-            ref={box.ref}
-            checked={box.value === true}
-            onCheckedChange={(checked) => box.onChange(checked === true)}
-            onBlur={box.onBlur}
-            aria-invalid={invalid ? true : undefined}
-            className="mt-0.5"
-          />
-        )}
-      />
-      <label htmlFor={name} className="cursor-pointer">
-        {children}
-      </label>
-    </div>
-  );
-}
-
 /**
  * `minimumAge` comes from the API (the super admin can change it); null while the API can't be
- * read, when sign-up couldn't go through anyway.
+ * read, when sign-up couldn't go through anyway. Google sign-up brings its own age, from the API's
+ * reply.
  */
 export function RegisterForm({ minimumAge }: { minimumAge: number | null }) {
   const router = useRouter();
   const next = useSearchParams().get("next");
-  const [failure, setFailure] = useState<string | null>(null);
+  const [failure, setFailure] = useState<ReactNode>(null);
+  // Google on this page signs an existing member in, who may have two-factor sign-in on
+  const { signedIn } = useSignedIn(next, "/movies");
+  const codeStep = useCodeStep();
+  const google = useGoogleSignIn({ onSignedIn: signedIn, onChallenge: codeStep.ask });
   const {
     register: field,
     handleSubmit,
@@ -266,6 +249,7 @@ export function RegisterForm({ minimumAge }: { minimumAge: number | null }) {
   useClearOnLeave(() => {
     reset();
     setFailure(null);
+    google.cancel();
   });
 
   const onSubmit = async (values: RegisterValues) => {
@@ -286,6 +270,21 @@ export function RegisterForm({ minimumAge }: { minimumAge: number | null }) {
     }
   };
 
+  if (codeStep.challenge) {
+    return (
+      <TwoFactorStep
+        challenge={codeStep.challenge}
+        onSignedIn={signedIn}
+        onRestart={(reason) => {
+          codeStep.back();
+          setFailure(reason ?? null);
+        }}
+      />
+    );
+  }
+
+  if (google.signUp) return <FinishGoogleSignUp account={google.signUp} google={google} />;
+
   return (
     <div className="space-y-8">
       <SignedInRedirect next={next} home="/movies" />
@@ -293,6 +292,7 @@ export function RegisterForm({ minimumAge }: { minimumAge: number | null }) {
         title="Create your account"
         description="One account for every premiere and private suite you book."
       />
+      <GoogleOption google={google} label="Sign up with Google" />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
         <div>
           <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -321,19 +321,7 @@ export function RegisterForm({ minimumAge }: { minimumAge: number | null }) {
         </div>
         <div>
           <ConsentBox control={control} name="acceptTerms" invalid={Boolean(errors.acceptTerms)}>
-            I agree to the{" "}
-            <Link href="/terms" className="text-foreground underline">
-              Terms of service
-            </Link>{" "}
-            and{" "}
-            <Link href="/refunds" className="text-foreground underline">
-              Refund policy
-            </Link>
-            , and have read the{" "}
-            <Link href="/privacy" className="text-foreground underline">
-              Privacy policy
-            </Link>
-            .
+            <TermsConsentLabel />
           </ConsentBox>
           <FieldError message={errors.acceptTerms?.message} />
         </div>
