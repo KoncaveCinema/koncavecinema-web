@@ -7,8 +7,10 @@ import { http } from "../http";
 import {
   RESTORE_RETRY_MS,
   enableTwoFactor,
+  finishGoogleSignUp,
   restoreSession,
   signIn,
+  signInWithGoogle,
   updateScreenAlias,
   verifyEmail,
   verifyIdentity,
@@ -31,6 +33,8 @@ const profile = {
   createdAt: "2026-09-22T18:00:00.000Z",
   emailVerified: true,
   twoFactorEnabled: false,
+  hasPassword: true,
+  googleLinked: false,
   aliasChangeableAt: null,
 };
 
@@ -58,6 +62,34 @@ describe("auth calls", () => {
       user: profile,
     });
     expect(getAccessToken()).toBe("t1");
+  });
+
+  it("send Google's code with the header, and finish a sign-up with the token alone", async () => {
+    setAccessToken(null);
+    httpMock.mockResolvedValueOnce({ accessToken: "g1", expiresIn: 900, user: profile });
+    await expect(signInWithGoogle("4/code")).resolves.toEqual({ signedIn: true, user: profile });
+    expect(httpMock).toHaveBeenLastCalledWith({
+      url: "/auth/google",
+      method: "POST",
+      data: { code: "4/code" },
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+    });
+    expect(getAccessToken()).toBe("g1");
+
+    httpMock.mockResolvedValueOnce({
+      twoFactorRequired: true,
+      challengeToken: "c2",
+      expiresIn: 300,
+    });
+    const signUp = { acceptedTermsVersion: "2026-12-11", confirmedMinimumAge: 18 };
+    await expect(finishGoogleSignUp("sign-up-token", signUp)).resolves.toMatchObject({
+      signedIn: false,
+    });
+    expect(httpMock).toHaveBeenLastCalledWith({
+      url: "/auth/google",
+      method: "POST",
+      data: { signUpToken: "sign-up-token", ...signUp },
+    });
   });
 
   it("switch to the new session when two-factor sign-in is turned on", async () => {

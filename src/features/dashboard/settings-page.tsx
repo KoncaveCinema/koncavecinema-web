@@ -19,8 +19,10 @@ import {
   FieldError,
   FieldLabel,
   FormAlert,
+  PASSWORD_NOT_SET_MESSAGE,
   PasswordChecklist,
   PasswordInput,
+  PasswordNeeded,
 } from "@/features/auth/form-parts";
 import { PageSkeleton } from "@/features/auth/require-session";
 import { newPasswordSchema } from "@/features/auth/schemas";
@@ -102,6 +104,8 @@ function PasswordForm() {
       const error = toApiError(caught);
       if (error.is(ErrorCode.INVALID_CREDENTIALS)) {
         setError("currentPassword", { message: "That isn't your current password." });
+      } else if (error.is(ErrorCode.PASSWORD_NOT_SET)) {
+        setProblem(PASSWORD_NOT_SET_MESSAGE);
       } else if (error.is(ErrorCode.RATE_LIMITED)) {
         setProblem("Too many attempts. Wait a few minutes, then try again.");
       } else {
@@ -167,6 +171,7 @@ function PasswordForm() {
 
 function explainDeleteError(error: ApiError) {
   if (error.is(ErrorCode.INVALID_CREDENTIALS)) return "That password isn't right.";
+  if (error.is(ErrorCode.PASSWORD_NOT_SET)) return PASSWORD_NOT_SET_MESSAGE;
   if (error.is(ErrorCode.ACCOUNT_HAS_UPCOMING_PASSES)) {
     const count = Number(error.details.upcomingPasses) || 0;
     return (
@@ -180,7 +185,7 @@ function explainDeleteError(error: ApiError) {
   return "We couldn't delete your account just now. Please try again.";
 }
 
-function DeleteAccount() {
+function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
   const router = useRouter();
   const setUser = useSession((state) => state.setUser);
   const [open, setOpen] = useState(false);
@@ -193,13 +198,22 @@ function DeleteAccount() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <p className="max-w-xl text-sm text-white/60">
-          Deletes your sign-in and personal details. You can&rsquo;t undo it. While you hold a paid
-          pass for a screening that hasn&rsquo;t ended, your account can&rsquo;t be deleted.
-        </p>
-        <Button variant="destructive" onClick={() => setOpen(true)}>
-          Delete my account
-        </Button>
+        <div className="space-y-3">
+          <p className="max-w-xl text-sm text-white/60">
+            Deletes your sign-in and personal details. You can&rsquo;t undo it. While you hold a
+            paid pass for a screening that hasn&rsquo;t ended, your account can&rsquo;t be deleted.
+          </p>
+          {!hasPassword && (
+            <PasswordNeeded>
+              Deleting your account asks for your password, and yours doesn&rsquo;t have one yet.
+            </PasswordNeeded>
+          )}
+        </div>
+        {hasPassword && (
+          <Button variant="destructive" onClick={() => setOpen(true)}>
+            Delete my account
+          </Button>
+        )}
       </div>
 
       <ConfirmDialog
@@ -284,6 +298,19 @@ export function SettingsPage() {
                   )}
                 </dd>
               </div>
+              <div>
+                <dt className="text-xs text-white/45">Sign-in</dt>
+                <dd className="mt-1 flex items-center gap-1.5 font-medium">
+                  {user.googleLinked ? (
+                    <>
+                      <BadgeCheck aria-hidden="true" className="size-4 text-lobby" />
+                      Google connected
+                    </>
+                  ) : (
+                    "Email and password"
+                  )}
+                </dd>
+              </div>
             </dl>
             <div className="border-t border-white/8 pt-6">
               <AliasForm />
@@ -292,7 +319,13 @@ export function SettingsPage() {
         </Panel>
 
         <Panel id="password" title="Password">
-          <PasswordForm />
+          {user.hasPassword ? (
+            <PasswordForm />
+          ) : (
+            <PasswordNeeded>
+              You sign in with Google. To sign in with a password as well, you need one first.
+            </PasswordNeeded>
+          )}
         </Panel>
 
         <Panel id="two-factor" title="Two-factor sign-in">
@@ -301,7 +334,7 @@ export function SettingsPage() {
 
         <Panel id="delete" title="Delete account" tone="danger">
           {member ? (
-            <DeleteAccount />
+            <DeleteAccount hasPassword={user.hasPassword} />
           ) : (
             <p className="flex gap-2.5 text-sm text-white/60">
               <ShieldAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-gold" />

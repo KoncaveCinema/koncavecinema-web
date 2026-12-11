@@ -36,6 +36,9 @@ export const registerSchema = z.object({
   confirmAge: z.literal(true, { error: "Please confirm your age to continue" }),
 });
 
+/** Google sign-up's last step: the email and password come from Google, so only the two boxes */
+export const googleSignUpSchema = registerSchema.pick({ acceptTerms: true, confirmAge: true });
+
 export const forgotPasswordSchema = z.object({ email: emailSchema });
 
 export const resetPasswordSchema = z
@@ -71,6 +74,7 @@ export const verifyIdentitySchema = z.object({
 
 export type SignInValues = z.infer<typeof signInSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;
+export type GoogleSignUpValues = z.infer<typeof googleSignUpSchema>;
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 export type VerifyIdentityValues = z.infer<typeof verifyIdentitySchema>;

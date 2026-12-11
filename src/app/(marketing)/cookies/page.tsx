@@ -196,6 +196,15 @@ export default function CookiePolicyPage() {
           Your viewing choices, watch duration, and film preferences remain completely private
           between you and Koncave Cinema.
         </p>
+        <p>
+          <strong>Signing in with Google:</strong> if you choose Google on the sign-in or sign-up
+          page, Google&rsquo;s script loads on that page and Google&rsquo;s own window asks you to
+          choose your account. Google may use its own cookies there, under Google&rsquo;s{" "}
+          <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">
+            privacy policy
+          </a>
+          . We don&rsquo;t read them, and Google&rsquo;s script isn&rsquo;t on any other page.
+        </p>
       </section>
 
       {/* SECTION 5 */}

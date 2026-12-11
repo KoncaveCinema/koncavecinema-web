@@ -26,7 +26,14 @@ import {
 import { cn } from "@/lib/utils";
 
 import { CodeField, isSixDigits } from "./code-field";
-import { FieldLabel, FormAlert, PasswordInput, fieldClass } from "./form-parts";
+import {
+  FieldLabel,
+  FormAlert,
+  PASSWORD_NOT_SET_MESSAGE,
+  PasswordInput,
+  PasswordNeeded,
+  fieldClass,
+} from "./form-parts";
 import { isStaff } from "./roles";
 import { useSession } from "./session";
 
@@ -248,7 +255,9 @@ function TurnOff({ staff, onDone }: { staff: boolean; onDone: () => void }) {
           ? "That password isn't right."
           : apiError.is(ErrorCode.TWO_FACTOR_CODE_INVALID)
             ? "That code isn't right, or it has been used."
-            : setupFailure(error),
+            : apiError.is(ErrorCode.PASSWORD_NOT_SET)
+              ? PASSWORD_NOT_SET_MESSAGE
+              : setupFailure(error),
       );
     } finally {
       setBusy(false);
@@ -341,7 +350,14 @@ export function TwoFactorSettings() {
             </DialogDescription>
           </DialogHeader>
           {open === "on" && <TwoFactorSetupFlow onDone={() => setOpen(null)} />}
-          {open === "off" && <TurnOff staff={isStaff(user.role)} onDone={() => setOpen(null)} />}
+          {open === "off" &&
+            (user.hasPassword ? (
+              <TurnOff staff={isStaff(user.role)} onDone={() => setOpen(null)} />
+            ) : (
+              <PasswordNeeded>
+                Turning it off asks for your password, and your account doesn&rsquo;t have one yet.
+              </PasswordNeeded>
+            ))}
         </DialogContent>
       </Dialog>
     </div>
