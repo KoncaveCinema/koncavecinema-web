@@ -4,8 +4,42 @@ import { ageRatingSchema, tierPricesSchema } from "../showtimes/showtimes-schema
 
 /*
  * The public film replies the web app reads, checked against koncavecinema-api's openapi.json
- * (dev, 310291c): only the fields the screens use.
+ * (dev, 310291c; film details main, a947ba6): only the fields the screens use.
  */
+
+/**
+ * Common genres, offered as suggestions in the admin film form. A film's genres are any text
+ * (API b6be2c6: 2 to 40 characters, up to 5, no repeats ignoring case)
+ */
+export const GENRES = [
+  "Action",
+  "Adventure",
+  "Animation",
+  "Biography",
+  "Comedy",
+  "Crime",
+  "Documentary",
+  "Drama",
+  "Epic",
+  "Family",
+  "Fantasy",
+  "Historical",
+  "Horror",
+  "Musical",
+  "Mystery",
+  "Romance",
+  "Science Fiction",
+  "Thriller",
+  "War",
+] as const;
+
+/** A cast credit, in billing order; `part` is absent when the role isn't credited */
+export const castMemberSchema = z.object({ name: z.string(), part: z.string().optional() });
+export type CastMember = z.infer<typeof castMemberSchema>;
+
+/** A crew credit, in display order; one person may hold several roles */
+export const crewMemberSchema = z.object({ role: z.string(), name: z.string() });
+export type CrewMember = z.infer<typeof crewMemberSchema>;
 
 /** A public film is announced (coming soon) or published; drafts are never public */
 export const publicFilmStatusSchema = z.enum(["COMING_SOON", "PUBLISHED"]);
@@ -24,6 +58,12 @@ const filmFields = {
   posterLandscape: z.string(),
   posterPortrait: z.string(),
   status: publicFilmStatusSchema,
+  // Film details (API feat/film-credits): every one may be unset on an older film
+  /** A one-line hook; null when not set */
+  tagline: z.string().nullable(),
+  releaseYear: z.number().nullable(),
+  /** Up to 5, any text */
+  genres: z.array(z.string()),
 };
 
 /**
@@ -72,6 +112,10 @@ export const movieDetailSchema = z.object({
   /** NFVCB certificate: null on a coming-soon film that isn't certified yet */
   nfvcbCertNumber: z.string().nullable(),
   nfvcbCertUrl: z.string().nullable(),
+  /** Up to 5, e.g. English, Igbo */
+  languages: z.array(z.string()),
+  cast: z.array(castMemberSchema),
+  crew: z.array(crewMemberSchema),
   showtimes: z.array(movieShowtimeSchema),
 });
 export type MovieDetail = z.infer<typeof movieDetailSchema>;

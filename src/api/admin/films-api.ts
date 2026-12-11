@@ -12,6 +12,7 @@ import {
   type CertificateInput,
   type DirectUpload,
   type FilmInput,
+  type FilmUpdate,
   type PosterKind,
   type VideoKind,
 } from "./films-schemas";
@@ -51,7 +52,7 @@ export async function createFilm(input: FilmInput) {
 }
 
 /** PATCH /admin/movies/:id */
-export async function updateFilm({ id, input }: { id: string; input: FilmInput }) {
+export async function updateFilm({ id, input }: { id: string; input: FilmUpdate }) {
   await http({ url: film(id), method: "PATCH", data: input });
 }
 

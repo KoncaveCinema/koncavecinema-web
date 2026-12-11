@@ -8,14 +8,23 @@ import { RatingBadge } from "@/components/cinema/badges";
 import { ScreeningStatus } from "@/components/cinema/live-time";
 import { ShareButton } from "@/components/cinema/share-button";
 import { TrailerButton } from "@/components/cinema/trailer-button";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CastList } from "@/features/catalog/cast-list";
 import { FilmBackdrop } from "@/features/catalog/film-backdrop";
+import {
+  crewByRole,
+  filmFacts,
+  movieStructuredData,
+  synopsisParagraphs,
+} from "@/features/catalog/film-credits";
 import { FilmShowtimes } from "@/features/catalog/film-showtimes";
 import { FilmTile } from "@/features/catalog/film-tile";
 import { getAllFilms, getFilm, getNowShowing } from "@/features/catalog/queries";
 import { creditLine, lowestPrice, sortedShowtimes } from "@/features/catalog/screening";
 import { AUDITORIUMS } from "@/features/home/auditoriums/halls";
 import { formatMoney, formatRuntime, ratingDescription, ratingLabel } from "@/lib/format";
+import { jsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 // Every known film is prerendered whole, so there is nothing to stream; a loading shell would
@@ -46,6 +55,26 @@ function logline(synopsis: string): string {
   return synopsis.split(/(?<=[.!?])\s+/)[0] ?? synopsis;
 }
 
+/** The crew by role, as `crewByRole` groups it */
+function CrewList({
+  crew,
+  className,
+}: {
+  crew: ReturnType<typeof crewByRole>;
+  className?: string;
+}) {
+  return (
+    <dl className={cn("space-y-4", className)}>
+      {crew.map((credit) => (
+        <div key={credit.role}>
+          <dt className="text-xs text-white/55">{credit.role}</dt>
+          <dd className="mt-1 text-sm leading-snug">{credit.names.join(", ")}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 const eyebrow =
   "flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.32em] text-brand-text uppercase";
 
@@ -67,30 +96,39 @@ export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) 
   const next = sortedShowtimes(film)[0];
   const price = film.priceFrom;
   const short = logline(film.synopsis);
-  // The story section only when the synopsis says more than the logline above
-  const moreStory = film.synopsis.trim() !== short.trim();
+  // Under the title: the film's tagline, or else the synopsis's first sentence
+  const lead = film.tagline ?? short;
+  // The story section only when the synopsis says more than the line above
+  const moreStory = film.tagline !== null || film.synopsis.trim() !== short.trim();
+  const crew = crewByRole(film.crew);
   const others = films.filter((item) => item.id !== film.id).slice(0, 8);
 
   const information = [
+    ...(film.releaseYear ? [{ term: "Release year", detail: String(film.releaseYear) }] : []),
     { term: "Runtime", detail: formatRuntime(film.durationMinutes) },
     {
       term: "Classification",
       detail: `${ratingLabel(film.ageRating)} · ${ratingDescription(film.ageRating)}`,
     },
-    { term: "NFVCB certificate", detail: film.nfvcbCertNumber ?? "Awaiting certificate" },
     { term: "Produced by", detail: film.producerName },
+    ...(film.genres.length ? [{ term: "Genres", detail: film.genres.join(", ") }] : []),
+    ...(film.languages.length ? [{ term: "Languages", detail: film.languages.join(", ") }] : []),
     {
       term: "Showtimes",
       detail: comingSoon ? "To be announced" : `${film.showtimeCount} scheduled`,
     },
-    { term: "Exhibition", detail: "Online premiere, at scheduled times" },
   ];
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        // Escaped by jsonLd(), so catalog text cannot break out of the script
+        dangerouslySetInnerHTML={{ __html: jsonLd(movieStructuredData(film)) }}
+      />
       <FilmBackdrop slug={film.slug} image={film.posterLandscape} title={film.title}>
         <div className="max-w-2xl">
-          <div className="flex animate-rise items-center gap-2.5">
+          <div className="flex animate-rise flex-wrap items-center gap-2.5">
             {next && <ScreeningStatus startTime={next.startTime} endTime={next.endTime} />}
             {comingSoon && (
               <span className="inline-flex h-7 items-center rounded-full border border-white/12 bg-black/55 px-3 text-xs font-semibold tracking-wide backdrop-blur-md">
@@ -98,6 +136,15 @@ export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) 
               </span>
             )}
             <RatingBadge rating={film.ageRating} />
+            {film.genres.map((genre) => (
+              <Badge
+                key={genre}
+                variant="outline"
+                className="h-7 rounded-full border-white/12 bg-black/55 px-3 text-white/85 backdrop-blur-md"
+              >
+                {genre}
+              </Badge>
+            ))}
           </div>
           <h1
             className={cn(
@@ -110,18 +157,19 @@ export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) 
             {film.title}
           </h1>
           <p className="mt-4 flex animate-rise flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-white/60 [animation-delay:140ms]">
-            <span>{formatRuntime(film.durationMinutes)}</span>
-            <span aria-hidden="true" className="text-white/25">
-              ·
-            </span>
-            <span>NFVCB {ratingLabel(film.ageRating)}</span>
-            <span aria-hidden="true" className="text-white/25">
-              ·
-            </span>
-            <span>{film.producerName}</span>
+            {filmFacts(film).map((fact, index) => (
+              <span key={fact} className="contents">
+                {index > 0 && (
+                  <span aria-hidden="true" className="text-white/25">
+                    ·
+                  </span>
+                )}
+                <span>{fact}</span>
+              </span>
+            ))}
           </p>
           <p className="mt-5 max-w-xl animate-rise text-lg leading-relaxed text-pretty text-white/85 [animation-delay:200ms]">
-            {short}
+            {lead}
           </p>
           <div className="mt-8 flex animate-rise flex-wrap items-center gap-3 [animation-delay:260ms]">
             {!comingSoon && (
@@ -230,9 +278,11 @@ export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) 
               {moreStory ? "The story" : "Behind the premiere"}
             </h2>
             {moreStory ? (
-              <p className="mt-6 text-lg leading-relaxed text-pretty text-white/75">
-                {film.synopsis}
-              </p>
+              <div className="mt-6 space-y-4 text-lg leading-relaxed text-pretty text-white/75">
+                {synopsisParagraphs(film.synopsis).map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
             ) : (
               <p className="mt-6 text-lg leading-relaxed text-pretty text-white/75">
                 {creditLine(film)}, premiering on Koncave at scheduled showtimes in public halls and
@@ -258,6 +308,37 @@ export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) 
             </dl>
           </div>
         </section>
+
+        {/* Cast and crew, when the film has credits */}
+        {(film.cast.length > 0 || crew.length > 0) && (
+          <section
+            aria-labelledby="credits-title"
+            className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-16"
+          >
+            <div className="max-w-2xl">
+              <p className={eyebrow}>
+                <span aria-hidden="true" className="h-px w-6 bg-brand" />
+                Cast and crew
+              </p>
+              <h2
+                id="credits-title"
+                className="mt-4 mb-8 font-display text-3xl leading-tight font-extrabold sm:text-4xl"
+              >
+                {film.cast.length > 0 ? "Starring" : "Made by"}
+              </h2>
+              {film.cast.length > 0 ? <CastList cast={film.cast} /> : <CrewList crew={crew} />}
+            </div>
+            {/* Beside the cast; without a cast, the crew is the section itself */}
+            {film.cast.length > 0 && crew.length > 0 && (
+              <div>
+                <h3 className="text-[0.7rem] font-bold tracking-[0.28em] text-white/55 uppercase">
+                  Crew
+                </h3>
+                <CrewList crew={crew} className="mt-4 border-t border-white/8 pt-5" />
+              </div>
+            )}
+          </section>
+        )}
 
         {/* More premieres */}
         {others.length > 0 && (

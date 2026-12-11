@@ -44,7 +44,7 @@ import {
 } from "@/lib/format";
 
 import { ShowtimeDialog } from "../showtimes/showtime-dialog";
-import type { AdminFilm } from "@/api/admin/films-schemas";
+import type { AdminFilm, FilmUpdate } from "@/api/admin/films-schemas";
 import { FilmForm } from "./film-form";
 import { MediaPanel } from "./media-panel";
 import { PostersPanel } from "./posters-panel";
@@ -203,6 +203,23 @@ function Details({ film }: { film: AdminFilm }) {
       value: film.watermarkMode.charAt(0) + film.watermarkMode.slice(1).toLowerCase(),
     },
     { label: "Link", value: `/movies/${film.slug}` },
+    // Film details: "Not set" keeps each one visible, so staff know it can be added
+    { label: "Tagline", value: film.tagline ?? "Not set", wide: true },
+    { label: "Release year", value: film.releaseYear ? String(film.releaseYear) : "Not set" },
+    { label: "Genres", value: film.genres.join(", ") || "Not set" },
+    { label: "Languages", value: film.languages.join(", ") || "Not set" },
+    {
+      label: `Cast (${film.cast.length})`,
+      value:
+        film.cast.map(({ name, part }) => (part ? `${name} (${part})` : name)).join(", ") ||
+        "Not set",
+      wide: true,
+    },
+    {
+      label: `Crew (${film.crew.length})`,
+      value: film.crew.map(({ role, name }) => `${role}: ${name}`).join(", ") || "Not set",
+      wide: true,
+    },
   ];
   return (
     <Panel
@@ -227,12 +244,18 @@ function Details({ film }: { film: AdminFilm }) {
             producerName: film.producerName,
             producerRevenueSplit: Number(film.producerRevenueSplit),
             watermarkMode: film.watermarkMode,
+            tagline: film.tagline ?? "",
+            releaseYear: film.releaseYear,
+            genres: film.genres,
+            languages: film.languages,
+            cast: film.cast.map(({ name, part }) => ({ name, part: part ?? "" })),
+            crew: film.crew,
           }}
           splitLocked={film.producerSplitLocked}
           submitLabel="Save details"
           pendingLabel="Saving…"
           onCancel={() => setEditing(false)}
-          onSubmit={async (input) => {
+          onSubmit={async (input: FilmUpdate) => {
             await update.mutateAsync({ id: film.id, input });
             setEditing(false);
             toast.success("Details saved");
