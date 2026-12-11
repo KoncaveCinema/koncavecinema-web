@@ -1,12 +1,18 @@
 import { z } from "zod";
 
+import {
+  castMemberSchema,
+  crewMemberSchema,
+  type CastMember,
+  type CrewMember,
+} from "../movies/movies-schemas";
 import { pageSchema } from "../page-schema";
 import { ageRatingSchema } from "../showtimes/showtimes-schemas";
 import { showtimeStateSchema } from "./showtimes-schemas";
 
 /*
  * The admin catalogue replies the console reads, checked against koncavecinema-api's
- * openapi.json (dev, 258ce4f).
+ * openapi.json (dev, 258ce4f; film details main, a947ba6).
  */
 
 export const filmStatusSchema = z.enum(["DRAFT", "COMING_SOON", "PUBLISHED"]);
@@ -83,6 +89,13 @@ export const adminFilmSchema = z.object({
   producerRevenueSplit: z.union([z.number(), z.string()]).transform(Number),
   /** When it was announced as coming soon; null for a draft never announced */
   announcedAt: z.iso.datetime().nullable(),
+  // Film details: optional, editable at any status, shown on the public pages at once
+  tagline: z.string().nullable(),
+  releaseYear: z.number().nullable(),
+  genres: z.array(z.string()),
+  languages: z.array(z.string()),
+  cast: z.array(castMemberSchema),
+  crew: z.array(crewMemberSchema),
   status: filmStatusSchema,
   /**
    * What the announce and publish rules need. The buttons follow canAnnounce and canPublish;
@@ -136,7 +149,20 @@ export interface FilmInput {
   producerName: string;
   producerRevenueSplit?: number;
   watermarkMode?: WatermarkMode;
+  /** null clears it; an empty string is refused */
+  tagline?: string | null;
+  /** A number, 1900 to next year; null clears it */
+  releaseYear?: number | null;
+  // Lists are replaced whole: the complete list in its order, [] to empty it, never null
+  genres?: string[];
+  languages?: string[];
+  /** Only these keys: anything else (a form's row id) is refused */
+  cast?: CastMember[];
+  crew?: CrewMember[];
 }
+
+/** PATCH /admin/movies/:id: only what changed */
+export type FilmUpdate = Partial<FilmInput>;
 
 /** PATCH /admin/movies/:id/compliance */
 export interface CertificateInput {

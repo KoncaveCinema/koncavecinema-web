@@ -1,10 +1,38 @@
 import { z } from "zod";
 
+import type { FilmInput, FilmUpdate } from "@/api/admin/films-schemas";
+import { GENRES } from "@/api/movies/movies-schemas";
+
 /* The film forms' rules, mirroring the API's CreateMovieDto and BindNfvcbComplianceDto, so a
    mistake is caught under its field before the request is sent. */
 
 export const AGE_RATINGS = ["G", "PG", "TWELVE_PLUS", "FIFTEEN_PLUS", "EIGHTEEN_PLUS"] as const;
 export const WATERMARK_MODES = ["OFF", "SUBTLE", "STRONG"] as const;
+
+/** The API takes a release year up to next year */
+export const LATEST_YEAR = new Date().getFullYear() + 1;
+export const MAX_CAST = 60;
+export const MAX_CREW = 40;
+/** Offered as one-tap additions; any language can be typed */
+export const COMMON_LANGUAGES = [
+  "English",
+  "Igbo",
+  "Yoruba",
+  "Hausa",
+  "Nigerian Pidgin",
+  "French",
+] as const;
+/** Offered for a crew row's role; any role can be typed */
+export const CREW_ROLES = [
+  "Director",
+  "Producer",
+  "Executive Producer",
+  "Associate Producer",
+  "Screenwriter",
+  "Cinematographer",
+  "Editor",
+  "Composer",
+] as const;
 
 export const filmSchema = z.object({
   title: z
@@ -40,11 +68,132 @@ export const filmSchema = z.object({
     ])
     .optional(),
   watermarkMode: z.enum(WATERMARK_MODES),
+  // Film details: all optional, as the API's CreateMovieDto takes them
+  tagline: z.string().trim().max(150, "Keep the tagline to 150 characters."),
+  // Empty: not set
+  releaseYear: z
+    .union([
+      z.literal("").transform(() => null),
+      z.coerce
+        .number<string | number>()
+        .int("A year, like 2026.")
+        .min(1900, `A year from 1900 to ${LATEST_YEAR}.`)
+        .max(LATEST_YEAR, `A year from 1900 to ${LATEST_YEAR}.`),
+    ])
+    .nullable(),
+  genres: z.array(z.enum(GENRES)).max(5, "Choose up to 5 genres."),
+  languages: z
+    .array(z.string().trim().min(2, "At least 2 characters.").max(40, "At most 40 characters."))
+    .max(5, "Add up to 5 languages."),
+  cast: z
+    .array(
+      z.object({
+        name: z
+          .string()
+          .trim()
+          .min(1, "Give the name, or remove the row.")
+          .max(100, "At most 100 characters."),
+        part: z.string().trim().max(100, "At most 100 characters."),
+      }),
+    )
+    .max(MAX_CAST, `Up to ${MAX_CAST} cast members.`),
+  crew: z
+    .array(
+      z.object({
+        role: z
+          .string()
+          .trim()
+          .min(1, "Give the role, e.g. Director.")
+          .max(60, "At most 60 characters."),
+        name: z
+          .string()
+          .trim()
+          .min(1, "Give the name, or remove the row.")
+          .max(100, "At most 100 characters."),
+      }),
+    )
+    .max(MAX_CREW, `Up to ${MAX_CREW} crew credits.`),
 });
 
 export type FilmValues = z.infer<typeof filmSchema>;
 /** What the form holds while typing (number fields arrive as text) */
 export type FilmFormInput = z.input<typeof filmSchema>;
+
+/** The form's values as the API takes them: details unset are null, rows only their own keys */
+function asInput(values: FilmValues): Required<FilmInput> {
+  return {
+    title: values.title,
+    synopsis: values.synopsis,
+    durationMinutes: values.durationMinutes,
+    ageRating: values.ageRating,
+    producerName: values.producerName,
+    // Undefined (empty) is left out of the request by the JSON body
+    producerRevenueSplit: values.producerRevenueSplit as number,
+    watermarkMode: values.watermarkMode,
+    // An empty string is refused: no tagline is null
+    tagline: values.tagline || null,
+    releaseYear: values.releaseYear,
+    genres: values.genres,
+    languages: values.languages,
+    // A part left empty is left out
+    cast: values.cast.map(({ name, part }) => (part ? { name, part } : { name })),
+    crew: values.crew.map(({ role, name }) => ({ role, name })),
+  };
+}
+
+/**
+ * What the API is sent. A new film (no `initial`): everything, leaving out details that are
+ * unset. An edit: only the fields that changed, a changed list whole in its new order (`[]` to
+ * empty it), a cleared tagline or year as null.
+ */
+export function toFilmInput(values: FilmValues): FilmInput;
+export function toFilmInput(values: FilmValues, initial: FilmValues): FilmUpdate;
+export function toFilmInput(values: FilmValues, initial?: FilmValues): FilmInput | FilmUpdate {
+  const input = asInput(values);
+  if (!initial) {
+    const { tagline, releaseYear, genres, languages, cast, crew, ...rest } = input;
+    return {
+      ...rest,
+      ...(tagline !== null && { tagline }),
+      ...(releaseYear !== null && { releaseYear }),
+      ...(genres.length > 0 && { genres }),
+      ...(languages.length > 0 && { languages }),
+      ...(cast.length > 0 && { cast }),
+      ...(crew.length > 0 && { crew }),
+    };
+  }
+  const before = asInput(initial);
+  const changed: FilmUpdate = Object.fromEntries(
+    Object.entries(input).filter(
+      ([key, value]) => JSON.stringify(value) !== JSON.stringify(before[key as keyof FilmInput]),
+    ),
+  );
+  return changed;
+}
+
+/** The form's fields the API names at the start of its messages, e.g. "cast.3.name must be…" */
+const API_FIELD =
+  /^(title|synopsis|durationMinutes|ageRating|producerName|producerRevenueSplit|watermarkMode|tagline|releaseYear|genres|languages|cast\.\d+\.(?:name|part)|crew\.\d+\.(?:role|name)|cast|crew)\b/;
+
+/**
+ * A VALIDATION_FAILED reply's messages, sorted: those that name a field go under it, the rest
+ * in the form's alert. "Each genre must be one of…" names no field, but is the genres'.
+ */
+export function apiFieldErrors(messages: string[]): {
+  fields: { field: string; message: string }[];
+  other: string[];
+} {
+  const fields: { field: string; message: string }[] = [];
+  const other: string[] = [];
+  for (const message of messages) {
+    const field =
+      message.match(API_FIELD)?.[1] ??
+      (/\bgenre/i.test(message) ? "genres" : /\blanguage/i.test(message) ? "languages" : null);
+    if (field) fields.push({ field, message });
+    else other.push(message);
+  }
+  return { fields, other };
+}
 
 export const certificateSchema = z.object({
   nfvcbCertNumber: z
