@@ -45,6 +45,8 @@ import {
 
 import { ShowtimeDialog } from "../showtimes/showtime-dialog";
 import type { AdminFilm, FilmUpdate } from "@/api/admin/films-schemas";
+import { synopsisParagraphs } from "@/features/catalog/film-credits";
+
 import { FilmForm } from "./film-form";
 import { MediaPanel } from "./media-panel";
 import { PostersPanel } from "./posters-panel";
@@ -187,7 +189,20 @@ function Details({ film }: { film: AdminFilm }) {
   const [editing, setEditing] = useState(false);
   const update = useUpdateFilm();
   const rows = [
-    { label: "Synopsis", value: film.synopsis, wide: true },
+    {
+      label: "Synopsis",
+      // Its paragraphs, as the film's page shows them
+      value: (
+        <span className="block space-y-2">
+          {synopsisParagraphs(film.synopsis).map((paragraph, index) => (
+            <span key={index} className="block">
+              {paragraph}
+            </span>
+          ))}
+        </span>
+      ),
+      wide: true,
+    },
     { label: "Runtime", value: formatRuntime(film.durationMinutes) },
     {
       label: "Rating",
