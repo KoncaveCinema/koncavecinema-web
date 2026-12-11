@@ -16,6 +16,10 @@ const film = {
   posterLandscape: "https://res.cloudinary.com/koncave/landscape.jpg",
   posterPortrait: "https://res.cloudinary.com/koncave/portrait.jpg",
   status: "PUBLISHED",
+  // An older film: no details set
+  tagline: null,
+  releaseYear: null,
+  genres: [],
 };
 
 const listItem = {
@@ -80,9 +84,50 @@ describe("movies schemas", () => {
     expect(featuredFilmSchema.safeParse({ ...listItem, featuredUntil: null }).success).toBe(false);
   });
 
+  it("accept a film page with its credits, and one without any", () => {
+    const credited = {
+      ...film,
+      tagline: "Love and faith against the weight of tradition.",
+      releaseYear: 2026,
+      genres: ["Historical", "Drama"],
+      languages: ["English", "Igbo"],
+      // A credit with no part comes without the key
+      cast: [
+        { name: "Henry Coxe", part: "English documentary photographer (lead)" },
+        { name: "Nkem Owoh" },
+      ],
+      crew: [
+        { role: "Director", name: "Ifan Ifeanyi Michael" },
+        { role: "Producer", name: "Kelechi Freeman Ukadike" },
+      ],
+      nfvcbCertNumber: "NFVCB/2026/FP/00912",
+      nfvcbCertUrl: "https://compliance.koncavecinema.com/certs/ember.pdf",
+      announcedAt: null,
+      showtimes: [],
+    };
+    const parsed = movieDetailSchema.parse(credited);
+    expect(parsed.cast[1]).toEqual({ name: "Nkem Owoh" });
+    expect(parsed.crew[0]?.role).toBe("Director");
+    expect(parsed.releaseYear).toBe(2026);
+    expect(
+      movieDetailSchema.parse({
+        ...credited,
+        tagline: null,
+        releaseYear: null,
+        genres: [],
+        languages: [],
+        cast: [],
+        crew: [],
+      }).cast,
+    ).toEqual([]);
+  });
+
   it("accept a film page, and a coming-soon film not yet certified", () => {
     const detail = {
       ...film,
+      languages: [],
+      cast: [],
+      crew: [],
       nfvcbCertNumber: "NFVCB/2026/FP/00912",
       nfvcbCertUrl: "https://compliance.koncavecinema.com/certs/ember.pdf",
       isPublished: true,
@@ -109,6 +154,9 @@ describe("movies schemas", () => {
     expect(
       movieDetailSchema.safeParse({
         ...film,
+        languages: [],
+        cast: [],
+        crew: [],
         nfvcbCertNumber: null,
         nfvcbCertUrl: null,
         showtimes: [priceless],

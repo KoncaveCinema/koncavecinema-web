@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+
+import { apiFieldErrors, filmSchema, toFilmInput, type FilmValues } from "./schemas";
+
+/* What the film form sends: the API's rules for film details, and its errors under the fields. */
+
+const saved: FilmValues = filmSchema.parse({
+  title: "The Black Book",
+  synopsis: "A long enough synopsis for the form to accept it as written.",
+  durationMinutes: 112,
+  ageRating: "PG",
+  producerName: "Koncave Originals",
+  producerRevenueSplit: 85,
+  watermarkMode: "SUBTLE",
+  tagline: "Love and faith against the weight of tradition.",
+  releaseYear: 2026,
+  genres: ["Historical", "Drama"],
+  languages: ["English", "Igbo"],
+  cast: [
+    { name: "Henry Coxe", part: "Lead" },
+    { name: "Nkem Owoh", part: "" },
+  ],
+  crew: [{ role: "Director", name: "Ifan Ifeanyi Michael" }],
+});
+
+describe("sending a film", () => {
+  it("sends a new film's details, leaving out those not set", () => {
+    const input = toFilmInput({ ...saved, tagline: "", releaseYear: null, crew: [] });
+    expect(input).not.toHaveProperty("tagline");
+    expect(input).not.toHaveProperty("releaseYear");
+    expect(input).not.toHaveProperty("crew");
+    // A part left empty is left out, never sent as ""
+    expect(input.cast).toEqual([{ name: "Henry Coxe", part: "Lead" }, { name: "Nkem Owoh" }]);
+  });
+
+  it("sends only what changed on an edit, a reordered list whole", () => {
+    const reordered = { ...saved, cast: [saved.cast[1]!, saved.cast[0]!] };
+    expect(toFilmInput(reordered, saved)).toEqual({
+      cast: [{ name: "Nkem Owoh" }, { name: "Henry Coxe", part: "Lead" }],
+    });
+    expect(toFilmInput(saved, saved)).toEqual({});
+  });
+
+  it("clears a tagline and a year with null, and empties a list with []", () => {
+    expect(toFilmInput({ ...saved, tagline: "", releaseYear: null, genres: [] }, saved)).toEqual({
+      tagline: null,
+      releaseYear: null,
+      genres: [],
+    });
+  });
+
+  it("reads the year as a number, and an empty one as not set", () => {
+    expect(filmSchema.parse({ ...saved, releaseYear: "2025" }).releaseYear).toBe(2025);
+    expect(filmSchema.parse({ ...saved, releaseYear: "" }).releaseYear).toBeNull();
+    expect(filmSchema.safeParse({ ...saved, releaseYear: "1899" }).success).toBe(false);
+  });
+
+  it("refuses details beyond the API's limits", () => {
+    expect(filmSchema.safeParse({ ...saved, tagline: "x".repeat(151) }).success).toBe(false);
+    expect(
+      filmSchema.safeParse({
+        ...saved,
+        genres: ["Action", "Drama", "War", "Epic", "Crime", "Horror"],
+      }).success,
+    ).toBe(false);
+    expect(filmSchema.safeParse({ ...saved, cast: [{ name: "  ", part: "" }] }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("the API's refusals", () => {
+  it("puts each message under the field it names, and the rest in the alert", () => {
+    expect(
+      apiFieldErrors([
+        "tagline must be shorter than or equal to 150 characters",
+        "cast.3.name should not be empty",
+        "Each genre must be one of: Action, Adventure",
+        "releaseYear must be a year from 1900 to next year.",
+        "Something else went wrong",
+      ]),
+    ).toEqual({
+      fields: [
+        { field: "tagline", message: "tagline must be shorter than or equal to 150 characters" },
+        { field: "cast.3.name", message: "cast.3.name should not be empty" },
+        { field: "genres", message: "Each genre must be one of: Action, Adventure" },
+        { field: "releaseYear", message: "releaseYear must be a year from 1900 to next year." },
+      ],
+      other: ["Something else went wrong"],
+    });
+  });
+});

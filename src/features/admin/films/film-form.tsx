@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "cn";
 import { useState, type ReactNode } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch, type Path } from "react-hook-form";
 
 import { ErrorCode, toApiError, type ApiError } from "@/api";
 import { useClearOnLeave } from "@/hooks/use-clear-on-leave";
@@ -10,11 +10,15 @@ import { Button } from "@/components/ui/button";
 import { FieldError, FormAlert, fieldClass } from "@/features/auth/form-parts";
 import { ratingDescription, ratingLabel } from "@/lib/format";
 
-import type { FilmInput } from "@/api/admin/films-schemas";
+import type { FilmInput, FilmUpdate } from "@/api/admin/films-schemas";
+import { CastFields, CrewFields, GenrePicker, LanguagesField } from "./credit-fields";
 import {
   AGE_RATINGS,
+  LATEST_YEAR,
   WATERMARK_MODES,
+  apiFieldErrors,
   filmSchema,
+  toFilmInput,
   type FilmFormInput,
   type FilmValues,
 } from "./schemas";
@@ -34,6 +38,12 @@ export const FILM_DEFAULTS: FilmValues = {
   // Empty: the API gives a new film the default share from Finance and compliance
   producerRevenueSplit: undefined,
   watermarkMode: "SUBTLE",
+  tagline: "",
+  releaseYear: null,
+  genres: [],
+  languages: [],
+  cast: [],
+  crew: [],
 };
 
 /** The share outside the range the super admin allows: the API's words, or its `{ min, max }` */
@@ -55,7 +65,7 @@ function Field({
 }: {
   id: string;
   label: string;
-  hint?: string;
+  hint?: ReactNode;
   error?: string;
   className?: string;
   children: ReactNode;
@@ -75,58 +85,74 @@ function Field({
   );
 }
 
+/** A new film sends everything; an edit sends only what changed */
+type Mode =
+  | { initial?: undefined; onSubmit: (input: FilmInput) => Promise<unknown> }
+  | { initial: FilmValues; onSubmit: (input: FilmUpdate) => Promise<unknown> };
+
 /**
  * A film's details, as the API's CreateMovieDto takes them. Used to start a draft and to edit
  * one; the API's own field messages show under the fields when it refuses.
  */
 export function FilmForm({
-  initial = FILM_DEFAULTS,
   submitLabel,
   pendingLabel,
-  onSubmit,
   onCancel,
   splitLocked = false,
-}: {
-  initial?: FilmValues;
+  ...mode
+}: Mode & {
   submitLabel: string;
   pendingLabel: string;
-  onSubmit: (input: FilmInput) => Promise<unknown>;
   onCancel?: () => void;
   /** A pass for the film has been paid: the producer's share is fixed, and isn't sent */
   splitLocked?: boolean;
 }) {
+  const editing = mode.initial !== undefined;
   const [failure, setFailure] = useState<string | null>(null);
   const {
     register,
     control,
     handleSubmit,
     reset,
+    setValue,
+    setError,
     formState: { errors, isSubmitting, isValid, isDirty },
   } = useForm<FilmFormInput, unknown, FilmValues>({
     resolver: zodResolver(filmSchema),
     mode: "onTouched",
-    defaultValues: initial,
+    defaultValues: mode.initial ?? FILM_DEFAULTS,
   });
   // A half-written film, or unsaved edits: back to the start by the next visit
   useClearOnLeave(() => {
     reset();
     setFailure(null);
   });
+  const tagline = useWatch({ control, name: "tagline" }) ?? "";
 
-  const submit = async (values: FilmValues) => {
+  const submit = async (form: FilmValues) => {
     setFailure(null);
+    const values = splitLocked ? { ...form, producerRevenueSplit: undefined } : form;
     try {
-      await onSubmit(splitLocked ? { ...values, producerRevenueSplit: undefined } : values);
+      if (mode.initial !== undefined) await mode.onSubmit(toFilmInput(values, mode.initial));
+      else await mode.onSubmit(toFilmInput(values));
     } catch (error) {
       const apiError = toApiError(error);
+      if (apiError.is(ErrorCode.VALIDATION_FAILED)) {
+        // Each message under the field it names, the rest above the buttons; the input stays
+        const { fields, other } = apiFieldErrors(apiError.messages);
+        for (const { field, message } of fields) {
+          setError(field as Path<FilmFormInput>, { type: "server", message });
+        }
+        if (other.length) setFailure(other.join(" "));
+        else if (fields.length) setFailure("Some details need changing: see the fields above.");
+        return;
+      }
       setFailure(
-        apiError.is(ErrorCode.VALIDATION_FAILED)
-          ? apiError.messages.join(" ")
-          : apiError.is(ErrorCode.PRODUCER_SPLIT_LOCKED)
-            ? "A pass for this film has been paid, so the producer's share can't change now."
-            : apiError.is(ErrorCode.PRODUCER_SHARE_OUT_OF_RANGE)
-              ? shareRefusal(apiError)
-              : "The film couldn't be saved. Please try again.",
+        apiError.is(ErrorCode.PRODUCER_SPLIT_LOCKED)
+          ? "A pass for this film has been paid, so the producer's share can't change now."
+          : apiError.is(ErrorCode.PRODUCER_SHARE_OUT_OF_RANGE)
+            ? shareRefusal(apiError)
+            : "The film couldn't be saved. Please try again.",
       );
     }
   };
@@ -143,9 +169,29 @@ export function FilmForm({
           />
         </Field>
         <Field
+          id="tagline"
+          label="Tagline (optional)"
+          hint={
+            <span className="flex justify-between gap-4">
+              <span>One line under the title on the film&rsquo;s page and the home page.</span>
+              <span className="tabular-nums">{tagline.length}/150</span>
+            </span>
+          }
+          error={errors.tagline?.message}
+          className="sm:col-span-2"
+        >
+          <input
+            id="tagline"
+            maxLength={150}
+            {...register("tagline")}
+            aria-invalid={Boolean(errors.tagline)}
+            className={fieldClass}
+          />
+        </Field>
+        <Field
           id="synopsis"
           label="Synopsis"
-          hint="Shown on the film's page. A paragraph or two, no spoilers."
+          hint="Shown on the film's page. A paragraph or two, no spoilers; a blank line starts a new paragraph."
           error={errors.synopsis?.message}
           className="sm:col-span-2"
         >
@@ -171,6 +217,23 @@ export function FilmForm({
             max={360}
             {...register("durationMinutes")}
             aria-invalid={Boolean(errors.durationMinutes)}
+            className={fieldClass}
+          />
+        </Field>
+        <Field
+          id="releaseYear"
+          label="Release year (optional)"
+          hint={`From 1900 to ${LATEST_YEAR}.`}
+          error={errors.releaseYear?.message}
+        >
+          <input
+            id="releaseYear"
+            type="number"
+            inputMode="numeric"
+            min={1900}
+            max={LATEST_YEAR}
+            {...register("releaseYear")}
+            aria-invalid={Boolean(errors.releaseYear)}
             className={fieldClass}
           />
         </Field>
@@ -205,9 +268,9 @@ export function FilmForm({
           hint={
             splitLocked
               ? "Fixed: a pass for this film has been paid, so the share it was sold under stays."
-              : initial === FILM_DEFAULTS
-                ? "Of the base box office, before fees. Leave empty for the standard share."
-                : "Of the base box office, before fees. Leave empty to keep the current share."
+              : editing
+                ? "Of the base box office, before fees. Leave empty to keep the current share."
+                : "Of the base box office, before fees. Leave empty for the standard share."
           }
           error={errors.producerRevenueSplit?.message}
         >
@@ -222,7 +285,7 @@ export function FilmForm({
             className={cn(fieldClass, splitLocked && "cursor-not-allowed opacity-60")}
           />
         </Field>
-        <Field id="watermarkMode" label="Viewer watermark" className="sm:col-span-2">
+        <Field id="watermarkMode" label="Viewer watermark">
           <Controller
             control={control}
             name="watermarkMode"
@@ -240,6 +303,60 @@ export function FilmForm({
           />
         </Field>
       </div>
+
+      {/* Optional details: shown on the public pages as soon as they're saved */}
+      <fieldset className="space-y-6 border-t border-white/8 pt-6">
+        <legend className="sr-only">Credits and details</legend>
+        <div>
+          <p className="font-display text-base font-extrabold">Credits and details</p>
+          <p className="mt-1 text-xs text-white/55">
+            All optional, and they can change at any time, even after the film is published.
+          </p>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Field id="genres" label="Genres" hint="Up to 5." error={errors.genres?.message}>
+            <Controller
+              control={control}
+              name="genres"
+              render={({ field }) => (
+                <GenrePicker
+                  id="genres"
+                  value={field.value ?? []}
+                  onChange={field.onChange}
+                  invalid={Boolean(errors.genres)}
+                />
+              )}
+            />
+          </Field>
+          <Field id="languages" label="Languages" hint="Up to 5." error={errors.languages?.message}>
+            <Controller
+              control={control}
+              name="languages"
+              render={({ field }) => (
+                <LanguagesField
+                  id="languages"
+                  value={field.value ?? []}
+                  onChange={field.onChange}
+                  invalid={Boolean(errors.languages)}
+                />
+              )}
+            />
+          </Field>
+        </div>
+        <div>
+          <p className="text-xs font-semibold tracking-wide text-white/80">Cast</p>
+          <p className="mt-1 mb-3 text-xs text-white/55">In billing order, lead first.</p>
+          <CastFields control={control} register={register} errors={errors} />
+        </div>
+        <div>
+          <p className="text-xs font-semibold tracking-wide text-white/80">Crew</p>
+          <p className="mt-1 mb-3 text-xs text-white/55">
+            In the order they should show. One person can have several roles.
+          </p>
+          <CrewFields control={control} register={register} setValue={setValue} errors={errors} />
+        </div>
+      </fieldset>
+
       {failure && <FormAlert>{failure}</FormAlert>}
       <div className="flex flex-wrap justify-end gap-3">
         {onCancel && (
@@ -248,10 +365,7 @@ export function FilmForm({
           </Button>
         )}
         {/* Editing a saved film, there is nothing to save until something changes */}
-        <Button
-          type="submit"
-          disabled={!isValid || isSubmitting || (initial !== FILM_DEFAULTS && !isDirty)}
-        >
+        <Button type="submit" disabled={!isValid || isSubmitting || (editing && !isDirty)}>
           {isSubmitting ? pendingLabel : submitLabel}
         </Button>
       </div>

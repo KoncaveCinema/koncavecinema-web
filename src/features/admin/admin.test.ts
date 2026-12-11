@@ -249,6 +249,12 @@ describe("audit actions", () => {
       ageRating: "PG",
       producerName: "Harmattan Pictures",
       watermarkMode: "SUBTLE",
+      tagline: "",
+      releaseYear: "",
+      genres: [],
+      languages: [],
+      cast: [],
+      crew: [],
     };
     expect(filmSchema.parse({ ...film, producerRevenueSplit: "" }).producerRevenueSplit).toBe(
       undefined,

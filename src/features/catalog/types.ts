@@ -1,4 +1,4 @@
-import type { PublicFilmStatus } from "@/api/movies/movies-schemas";
+import type { CastMember, CrewMember, PublicFilmStatus } from "@/api/movies/movies-schemas";
 import type { TierPrices } from "@/api/showtimes/showtimes-schemas";
 import type { AgeRating } from "@/types/domain";
 
@@ -16,7 +16,8 @@ export interface CatalogShowtime {
 
 /**
  * A public film: published, or announced as coming soon. Only fields the API provides; anything
- * the design wants beyond these (cast, director, genres) is a request for the API first.
+ * the design wants beyond these is a request for the API first. The film details (tagline, year,
+ * genres) may be unset on any film.
  */
 export interface CatalogFilm {
   id: string;
@@ -28,6 +29,11 @@ export interface CatalogFilm {
   producerName: string;
   status: PublicFilmStatus;
   trailerUrl: string | null;
+  /** A one-line hook, or null */
+  tagline: string | null;
+  releaseYear: number | null;
+  /** Up to 5, in the order given */
+  genres: string[];
   posterLandscape: string;
   posterPortrait: string;
   /** The lowest a buyer pays for a seat (fee included); null when no screening is open */
@@ -48,6 +54,12 @@ export interface FilmDetail extends CatalogFilm {
   /** NFVCB classification certificate, once the film has been bound to one */
   nfvcbCertNumber: string | null;
   nfvcbCertUrl: string | null;
+  /** Up to 5, e.g. English, Igbo; empty when not set */
+  languages: string[];
+  /** In billing order; empty when not set */
+  cast: CastMember[];
+  /** In display order, one entry per credit; empty when not set */
+  crew: CrewMember[];
 }
 
 /** A showtime together with its film, the unit most home sections render */
