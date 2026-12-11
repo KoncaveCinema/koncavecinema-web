@@ -18,22 +18,23 @@ const SLOTS: {
   kind: PosterKind;
   label: string;
   ratio: number;
-  minSize: PixelSize;
+  /** Recommended, not required: a smaller image gets a warning and still uploads */
+  recommendedSize: PixelSize;
   hint: string;
 }[] = [
   {
     kind: "POSTER_LANDSCAPE",
     label: "Landscape",
     ratio: 16 / 9,
-    minSize: { width: 1920, height: 1080 },
-    hint: "16:9, at least 1920 × 1080. The hero, the film page and the watch room.",
+    recommendedSize: { width: 1920, height: 1080 },
+    hint: "16:9, ideally 1920 × 1080 or larger. The hero, the film page and the watch room.",
   },
   {
     kind: "POSTER_PORTRAIT",
     label: "Portrait",
     ratio: 2 / 3,
-    minSize: { width: 1000, height: 1500 },
-    hint: "2:3, at least 1000 × 1500. Film cards and phones.",
+    recommendedSize: { width: 1000, height: 1500 },
+    hint: "2:3, ideally 1000 × 1500 or larger. Film cards and phones.",
   },
 ];
 
@@ -99,7 +100,7 @@ function PosterSlot({ film, slot }: { film: AdminFilm; slot: (typeof SLOTS)[numb
         title={`${current ? "Replace" : "Upload"} the ${slot.label.toLowerCase()} poster`}
         description={slot.hint}
         ratio={slot.ratio}
-        minSize={slot.minSize}
+        recommendedSize={slot.recommendedSize}
         accept={POSTER_RULES.types.join(",")}
         check={(file) => posterProblem(file)}
         onUpload={async (file, onProgress) => {

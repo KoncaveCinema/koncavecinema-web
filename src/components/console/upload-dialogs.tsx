@@ -43,10 +43,13 @@ export function formatLength(seconds: number): string {
   return `${minutes}m ${String(whole % 60).padStart(2, "0")}s`;
 }
 
-/** Why an image of `size` can't fill a frame needing `min`, or null when it can */
-export function imageTooSmall(size: PixelSize, min: PixelSize): string | null {
-  if (size.width >= min.width && size.height >= min.height) return null;
-  return `This image is ${size.width} × ${size.height}. It needs to be at least ${min.width} × ${min.height}.`;
+/**
+ * A warning when an image is smaller than its frame recommends, or null when it isn't. Never a
+ * refusal: producers send the art they have, and a smaller image still shows, a little softer
+ */
+export function belowRecommended(size: PixelSize, recommended: PixelSize): string | null {
+  if (size.width >= recommended.width && size.height >= recommended.height) return null;
+  return `This image is ${size.width} × ${size.height}, smaller than the recommended ${recommended.width} × ${recommended.height}, so it may look soft on large screens. You can still upload it.`;
 }
 
 /** True when an image's shape is more than 6% off its frame's, so it will be cropped */
@@ -170,7 +173,8 @@ export interface ImageUploadDialogProps {
   description: string;
   /** The frame's shape (width / height): the preview shows the crop */
   ratio: number;
-  minSize: PixelSize;
+  /** Below this the dialog warns, but still uploads */
+  recommendedSize: PixelSize;
   accept: string;
   /** The file's own problem (type, weight), before it is read */
   check: (file: File) => string | null;
@@ -203,7 +207,7 @@ export function ImageUploadDialog({ open, onOpenChange, ...props }: ImageUploadD
 
 function ImageUploadForm({
   ratio,
-  minSize,
+  recommendedSize,
   accept,
   check,
   onUpload,
@@ -239,7 +243,7 @@ function ImageUploadForm({
       setProblem("That image couldn't be read. Try another file.");
       return;
     }
-    setProblem(imageTooSmall(read, minSize));
+    setProblem(null);
     setFile(next);
     setSize(read);
     setPreview(URL.createObjectURL(next));
@@ -262,7 +266,8 @@ function ImageUploadForm({
   }
 
   const sending = progress !== null;
-  const ready = Boolean(file && size && !imageTooSmall(size, minSize));
+  const ready = Boolean(file && size);
+  const small = size && belowRecommended(size, recommendedSize);
 
   return (
     <>
@@ -298,6 +303,12 @@ function ImageUploadForm({
       {file && size && (
         <p className="text-xs text-white/55">
           {file.name} · {size.width} × {size.height} · {formatBytes(file.size)}
+        </p>
+      )}
+      {small && !problem && (
+        <p className="flex items-start gap-2 text-xs text-gold">
+          <TriangleAlert aria-hidden="true" className="mt-px size-3.5 shrink-0" />
+          {small}
         </p>
       )}
       {size && !problem && croppedInFrame(size, ratio) && (
