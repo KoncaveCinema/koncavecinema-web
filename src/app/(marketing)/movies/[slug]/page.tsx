@@ -110,7 +110,6 @@ export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) 
       term: "Classification",
       detail: `${ratingLabel(film.ageRating)} · ${ratingDescription(film.ageRating)}`,
     },
-    { term: "NFVCB certificate", detail: film.nfvcbCertNumber ?? "Awaiting certificate" },
     { term: "Produced by", detail: film.producerName },
     ...(film.genres.length ? [{ term: "Genres", detail: film.genres.join(", ") }] : []),
     ...(film.languages.length ? [{ term: "Languages", detail: film.languages.join(", ") }] : []),
@@ -118,7 +117,6 @@ export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) 
       term: "Showtimes",
       detail: comingSoon ? "To be announced" : `${film.showtimeCount} scheduled`,
     },
-    { term: "Exhibition", detail: "Online premiere, at scheduled times" },
   ];
 
   return (
