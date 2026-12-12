@@ -61,9 +61,23 @@ export async function setCertificate({ id, input }: { id: string; input: Certifi
   await http({ url: `${film(id)}/compliance`, method: "PATCH", data: input });
 }
 
-/** PATCH /admin/movies/:id/announce: coming soon (public page and trailer, no screenings) */
-export async function announceFilm(id: string) {
-  await http({ url: `${film(id)}/announce`, method: "PATCH" });
+/**
+ * PATCH /admin/movies/:id/announce: coming soon (public page and trailer, no screenings), with the
+ * day it's expected to premiere ("2027-01-20", display only) or none for "date to be announced".
+ * Announcing an announced film again with a day moves it
+ */
+export async function announceFilm({
+  id,
+  expectedPremiereDate,
+}: {
+  id: string;
+  expectedPremiereDate?: string;
+}) {
+  await http({
+    url: `${film(id)}/announce`,
+    method: "PATCH",
+    data: expectedPremiereDate ? { expectedPremiereDate } : {},
+  });
 }
 
 /** PATCH /admin/movies/:id/publish */
@@ -79,6 +93,14 @@ export async function unpublishFilm(id: string) {
 /** DELETE /admin/movies/:id: a draft never scheduled, with its uploads */
 export async function deleteFilm(id: string) {
   await http({ url: film(id), method: "DELETE" });
+}
+
+/**
+ * DELETE /admin/movies/:id/posters/:kind: the poster goes (from storage too). 409
+ * MOVIE_MISSING_POSTERS when it's the only poster of an announced or published film
+ */
+export async function removePoster({ movieId, kind }: { movieId: string; kind: PosterKind }) {
+  await http({ url: `${film(movieId)}/posters/${kind}`, method: "DELETE" });
 }
 
 /* Posters: sign, send the file to the image host, then confirm */
@@ -288,6 +310,10 @@ export function useDeleteFilm() {
 }
 
 /** Refetches the film once the poster is stored (completeImageUpload in refetch.ts) */
+export function useRemovePoster() {
+  return useMutation({ mutationKey: ["removePoster"], mutationFn: removePoster });
+}
+
 export function useUploadPoster() {
   return useMutation({ mutationKey: ["completeImageUpload"], mutationFn: uploadPoster });
 }

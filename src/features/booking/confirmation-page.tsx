@@ -194,7 +194,7 @@ function ConfirmationBody({ ticketId, reference }: { ticketId: string; reference
             <div>
               <div className="relative aspect-21/9">
                 <Image
-                  src={detail.posterLandscape}
+                  src={detail.posterLandscape || detail.posterPortrait}
                   alt=""
                   fill
                   sizes="(min-width: 640px) 36rem, 100vw"

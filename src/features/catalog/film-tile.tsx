@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
 
+import { LandscapeArt } from "@/components/cinema/landscape-art";
 import { RatingBadge } from "@/components/cinema/badges";
-import { LocalTime, ScreeningStatus } from "@/components/cinema/live-time";
+import { ComingSoonDay, LocalTime, ScreeningStatus } from "@/components/cinema/live-time";
 import { formatRuntime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -20,12 +20,12 @@ export function FilmTile({ film, className }: { film: CatalogFilm; className?: s
     <article className={cn("group relative", className)}>
       <div className="relative aspect-video overflow-hidden rounded-xl bg-surface-2 ring-1 ring-white/8 transition-shadow duration-300 group-hover:ring-white/25">
         <ViewTransition name={filmArtTransition(film.slug)}>
-          <Image
-            src={film.posterLandscape}
+          <LandscapeArt
+            landscape={film.posterLandscape}
+            portrait={film.posterPortrait}
             alt=""
-            fill
             sizes="(min-width: 1280px) 22vw, (min-width: 768px) 33vw, 75vw"
-            className="object-cover transition-transform duration-700 ease-cinema group-hover:scale-[1.04]"
+            className="transition-transform duration-700 ease-cinema group-hover:scale-[1.04]"
           />
         </ViewTransition>
         <div
@@ -54,7 +54,12 @@ export function FilmTile({ film, className }: { film: CatalogFilm; className?: s
             <LocalTime iso={film.nextShowtimeAt} />
           </>
         ) : (
-          film.status === "COMING_SOON" && " · Date to be announced"
+          film.status === "COMING_SOON" && (
+            <>
+              {" · "}
+              <ComingSoonDay day={film.expectedPremiereDate} />
+            </>
+          )
         )}
       </p>
     </article>

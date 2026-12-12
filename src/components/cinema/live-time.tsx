@@ -1,7 +1,13 @@
 "use client";
 
 import { screeningPhase } from "@/lib/screening-window";
-import { formatClock, formatCountdown, formatElapsed, formatShowtime } from "@/lib/format";
+import {
+  formatClock,
+  formatCountdown,
+  formatElapsed,
+  formatPremiereDay,
+  formatShowtime,
+} from "@/lib/format";
 import { useClock, useViewerTimeZone } from "@/hooks/use-now";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +37,21 @@ export function LocalTime({
       {text}
     </time>
   );
+}
+
+/** A coming-soon film's expected premiere day ("20 January"), with the year when it isn't this one */
+export function PremiereDay({ day }: { day: string }) {
+  const text = useClock((now) => formatPremiereDay(day, now));
+  return (
+    <time dateTime={day} suppressHydrationWarning>
+      {text}
+    </time>
+  );
+}
+
+/** A coming-soon film's day: its expected premiere when set, otherwise "Date to be announced" */
+export function ComingSoonDay({ day }: { day: string | null }) {
+  return day ? <PremiereDay day={day} /> : <>Date to be announced</>;
 }
 
 interface ScreeningStatusProps {

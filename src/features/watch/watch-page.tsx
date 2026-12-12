@@ -397,7 +397,7 @@ function WatchRoom({ params }: { params: Promise<{ ticketId: string }> }) {
       {/* The poster stays behind the room until the film's picture shows */}
       {pass && !(playing && picture) && (
         <Image
-          src={pass.posterLandscape}
+          src={pass.posterLandscape || pass.posterPortrait}
           alt=""
           fill
           sizes="100vw"

@@ -1,10 +1,10 @@
 "use client";
 
 import { CircleDot } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
 
+import { LandscapeArt } from "@/components/cinema/landscape-art";
 import { RatingBadge } from "@/components/cinema/badges";
 import { useClock, useViewerTimeZone } from "@/hooks/use-now";
 import { dateFormat, dayKey, formatMoney, formatRuntime } from "@/lib/format";
@@ -53,14 +53,14 @@ function FilmRow({ group, first }: { group: FilmGroup; first: boolean }) {
         aria-label={movie.title}
         className="group relative block aspect-video overflow-hidden rounded-xl bg-surface-2 ring-1 ring-white/8"
       >
-        <Image
-          src={movie.posterLandscape}
+        <LandscapeArt
+          landscape={movie.posterLandscape}
+          portrait={movie.posterPortrait}
           alt=""
-          fill
           sizes="(min-width: 1024px) 16rem, (min-width: 640px) 13rem, 92vw"
           loading={first ? "eager" : "lazy"}
           fetchPriority={first ? "high" : "auto"}
-          className="object-cover transition-transform duration-700 ease-cinema group-hover:scale-[1.04]"
+          className="transition-transform duration-700 ease-cinema group-hover:scale-[1.04]"
         />
       </Link>
       <div className="min-w-0">

@@ -47,7 +47,10 @@ import { ShowtimeDialog } from "../showtimes/showtime-dialog";
 import type { AdminFilm, FilmUpdate } from "@/api/admin/films-schemas";
 import { madeBy, synopsisParagraphs } from "@/features/catalog/film-credits";
 
+import { ComingSoonDay } from "@/components/cinema/live-time";
+
 import { FilmForm } from "./film-form";
+import { PremiereDateField } from "./premiere-date-field";
 import { MediaPanel } from "./media-panel";
 import { PostersPanel } from "./posters-panel";
 import {
@@ -76,7 +79,7 @@ const SECTIONS = [
 
 /**
  * What the API checks: announcing (coming soon) and publishing both need only the trailer and
- * the landscape poster (the portrait is optional: cards fall back to the landscape one). The master can follow (screenings can't play until it's attached) and the
+ * a poster, landscape or portrait (each place falls back to the other). The master can follow (screenings can't play until it's attached) and the
  * certificate is kept on record. The buttons follow the API's own canAnnounce and canPublish;
  * these only say what is missing.
  */
@@ -88,7 +91,7 @@ export function readinessGroups(film: Pick<AdminFilm, "readiness">) {
       hint: "Coming soon shows its page and trailer; published puts screenings on sale.",
       items: [
         { done: readiness.trailer, label: "Trailer attached", href: "#media" },
-        { done: readiness.posters, label: "Landscape poster", href: "#posters" },
+        { done: readiness.posters, label: "A poster, landscape or portrait", href: "#posters" },
       ],
     },
     {
@@ -135,7 +138,7 @@ function releaseRefusal(code: string | undefined, action: "announced" | "publish
     case ErrorCode.MOVIE_MISSING_TRAILER:
       return "Attach a trailer first.";
     case ErrorCode.MOVIE_MISSING_POSTERS:
-      return "Upload the landscape poster first.";
+      return "Upload a poster first, landscape or portrait.";
     default:
       return `The film couldn't be ${action}. Try again.`;
   }
@@ -220,6 +223,14 @@ function Details({ film }: { film: AdminFilm }) {
     },
     { label: "Link", value: `/movies/${film.slug}` },
     // Film details: "Not set" keeps each one visible, so staff know it can be added
+    ...(film.status === "COMING_SOON"
+      ? [
+          {
+            label: "Expected premiere",
+            value: <ComingSoonDay day={film.expectedPremiereDate} />,
+          },
+        ]
+      : []),
     { label: "Tagline", value: film.tagline ?? "Not set", wide: true },
     { label: "Release year", value: film.releaseYear ? String(film.releaseYear) : "Not set" },
     { label: "Genres", value: film.genres.join(", ") || "Not set" },
@@ -262,6 +273,7 @@ function Details({ film }: { film: AdminFilm }) {
             producerRevenueSplit: Number(film.producerRevenueSplit),
             watermarkMode: film.watermarkMode,
             tagline: film.tagline ?? "",
+            expectedPremiereDate: film.expectedPremiereDate ?? "",
             releaseYear: film.releaseYear,
             genres: film.genres,
             languages: film.languages,
@@ -269,6 +281,7 @@ function Details({ film }: { film: AdminFilm }) {
             crew: film.crew,
           }}
           splitLocked={film.producerSplitLocked}
+          premiereDate={film.status === "COMING_SOON"}
           submitLabel="Save details"
           pendingLabel="Saving…"
           onCancel={() => setEditing(false)}
@@ -510,6 +523,8 @@ function FilmDetail({ data }: { data: AdminFilm }) {
   const publish = usePublishFilm();
   const unpublish = useUnpublishFilm();
   const remove = useDeleteFilm();
+  // The day picked in the Announce dialog: the film's current one, or none
+  const [premiere, setPremiere] = useState(data.expectedPremiereDate ?? "");
   const [confirm, setConfirm] = useState<"announce" | "publish" | "unpublish" | "delete" | null>(
     null,
   );
@@ -545,9 +560,7 @@ function FilmDetail({ data }: { data: AdminFilm }) {
               <Button
                 variant="outline"
                 disabled={!canAnnounce}
-                title={
-                  canAnnounce ? undefined : "Attach the trailer and the landscape poster first"
-                }
+                title={canAnnounce ? undefined : "Attach the trailer and a poster first"}
                 onClick={() => setConfirm("announce")}
               >
                 <Megaphone data-icon="inline-start" />
@@ -557,7 +570,7 @@ function FilmDetail({ data }: { data: AdminFilm }) {
             {data.status !== "PUBLISHED" && (
               <Button
                 disabled={!canPublish}
-                title={canPublish ? undefined : "Attach the trailer and the landscape poster first"}
+                title={canPublish ? undefined : "Attach the trailer and a poster first"}
                 onClick={() => setConfirm("publish")}
               >
                 <Rocket data-icon="inline-start" />
@@ -614,11 +627,13 @@ function FilmDetail({ data }: { data: AdminFilm }) {
         confirmLabel="Announce"
         pendingLabel="Announcing…"
         onConfirm={async () => {
-          await announce.mutateAsync(data.id);
+          await announce.mutateAsync({ id: data.id, expectedPremiereDate: premiere || undefined });
           toast.success(`${data.title} is announced as coming soon`);
         }}
         explainError={(error) => releaseRefusal(error.code, "announced")}
-      />
+      >
+        <PremiereDateField value={premiere} onChange={setPremiere} />
+      </ConfirmDialog>
       <ConfirmDialog
         open={confirm === "publish"}
         onOpenChange={(open) => !open && setConfirm(null)}

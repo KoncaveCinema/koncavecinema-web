@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { AddToCalendar } from "@/components/cinema/add-to-calendar";
+import { ComingSoonDay } from "@/components/cinema/live-time";
 import { RatingBadge } from "@/components/cinema/badges";
 import { TrailerButton } from "@/components/cinema/trailer-button";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,7 @@ function PosterCard({
   children,
 }: {
   film: CatalogFilm;
-  ribbon: string;
+  ribbon: ReactNode;
   muted?: boolean;
   children: ReactNode;
 }) {
@@ -105,7 +106,7 @@ export function PremiereCard({ film }: { film: CatalogFilm }) {
 /** A film announced before it can be booked: its trailer, and no booking until it's published. */
 export function AnnouncedCard({ film }: { film: CatalogFilm }) {
   return (
-    <PosterCard film={film} ribbon="Date to be announced" muted>
+    <PosterCard film={film} ribbon={<ComingSoonDay day={film.expectedPremiereDate} />} muted>
       {film.trailerUrl && (
         <TrailerButton src={film.trailerUrl} title={film.title} size="sm" className="flex-1" />
       )}

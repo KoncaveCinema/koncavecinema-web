@@ -131,7 +131,7 @@ function NextScreening({ ticket, now }: { ticket: TicketDetail; now: number | nu
       className="relative isolate overflow-hidden rounded-3xl border border-white/10 shadow-[0_30px_80px_-40px_rgb(214_2_17/0.5)]"
     >
       <Image
-        src={ticket.posterLandscape}
+        src={ticket.posterLandscape || ticket.posterPortrait}
         alt=""
         fill
         priority

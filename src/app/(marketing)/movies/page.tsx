@@ -1,11 +1,12 @@
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
 
+import { LandscapeArt } from "@/components/cinema/landscape-art";
 import { FilmGrain, ScreenGlow } from "@/components/brand/atmosphere";
 import { RatingBadge } from "@/components/cinema/badges";
+import { ComingSoonDay } from "@/components/cinema/live-time";
 import { FeaturedFilm } from "@/features/catalog/featured-film";
 import { MovieCard } from "@/features/catalog/movie-card";
 import { getAllFilms } from "@/features/catalog/queries";
@@ -33,19 +34,23 @@ function LaterCard({ film }: { film: CatalogFilm }) {
     <article className="group relative reveal">
       <div className="relative aspect-video overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-white/8 transition-shadow duration-300 group-hover:ring-white/25">
         <ViewTransition name={filmArtTransition(film.slug)}>
-          <Image
-            src={film.posterLandscape}
+          <LandscapeArt
+            landscape={film.posterLandscape}
+            portrait={film.posterPortrait}
             alt=""
-            fill
             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 80vw"
-            className="object-cover transition-transform duration-700 ease-cinema group-hover:scale-[1.04]"
+            className="transition-transform duration-700 ease-cinema group-hover:scale-[1.04]"
           />
         </ViewTransition>
         <span
           suppressHydrationWarning
           className="absolute top-3.5 left-3.5 rounded-lg bg-black/70 px-2.5 py-1.5 font-display text-sm font-extrabold tracking-wide backdrop-blur-md"
         >
-          {film.nextShowtimeAt ? formatShortDate(film.nextShowtimeAt) : "Date to be announced"}
+          {film.nextShowtimeAt ? (
+            formatShortDate(film.nextShowtimeAt)
+          ) : (
+            <ComingSoonDay day={film.expectedPremiereDate} />
+          )}
         </span>
         <RatingBadge rating={film.ageRating} className="absolute top-3.5 right-3.5" />
       </div>

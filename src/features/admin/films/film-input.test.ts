@@ -21,6 +21,7 @@ const saved: FilmValues = filmSchema.parse({
   producerRevenueSplit: 85,
   watermarkMode: "SUBTLE",
   tagline: "Love and faith against the weight of tradition.",
+  expectedPremiereDate: "",
   releaseYear: 2026,
   genres: ["Historical", "Drama"],
   languages: ["English", "Igbo"],
@@ -82,6 +83,21 @@ describe("sending a film", () => {
     expect(filmSchema.safeParse({ ...saved, cast: [{ name: "  ", part: "" }] }).success).toBe(
       false,
     );
+  });
+});
+
+describe("the expected premiere", () => {
+  it("never goes with a new draft, moves on an edit, and clears as null", () => {
+    expect(toFilmInput({ ...saved, expectedPremiereDate: "2027-01-20" })).not.toHaveProperty(
+      "expectedPremiereDate",
+    );
+    expect(toFilmInput({ ...saved, expectedPremiereDate: "2027-02-14" }, saved)).toEqual({
+      expectedPremiereDate: "2027-02-14",
+    });
+    const dated = { ...saved, expectedPremiereDate: "2027-02-14" };
+    expect(toFilmInput({ ...dated, expectedPremiereDate: "" }, dated)).toEqual({
+      expectedPremiereDate: null,
+    });
   });
 });
 

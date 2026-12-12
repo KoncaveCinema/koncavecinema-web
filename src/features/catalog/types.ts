@@ -31,6 +31,8 @@ export interface CatalogFilm {
   distributorName: string | null;
   status: PublicFilmStatus;
   trailerUrl: string | null;
+  /** A coming-soon film's expected premiere day ("2027-01-20"), or null: to be announced */
+  expectedPremiereDate: string | null;
   /** A one-line hook, or null */
   tagline: string | null;
   releaseYear: number | null;

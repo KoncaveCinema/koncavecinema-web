@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { RatingBadge } from "@/components/cinema/badges";
-import { LocalTime, ScreeningStatus } from "@/components/cinema/live-time";
+import { ComingSoonDay, LocalTime, ScreeningStatus } from "@/components/cinema/live-time";
 import { HeroStage } from "@/components/cinema/hero-stage";
 import { TrailerButton } from "@/components/cinema/trailer-button";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,10 @@ export function FeaturedSlide({ film, priority }: { film: CatalogFilm; priority:
   const { lead, accent } = splitTitle(film.title);
 
   return (
-    <HeroStage image={film.posterLandscape} priority={priority}>
+    <HeroStage
+      art={{ landscape: film.posterLandscape, portrait: film.posterPortrait }}
+      priority={priority}
+    >
       <div className="max-w-3xl">
         <div className="flex animate-rise items-center gap-2.5" style={stagger(0)}>
           {next && <ScreeningStatus startTime={next.startTime} endTime={next.endTime} />}
@@ -57,7 +60,9 @@ export function FeaturedSlide({ film, priority }: { film: CatalogFilm; priority:
                   Next screening <LocalTime iso={next.startTime} />
                 </>
               ) : (
-                "Coming soon · Date to be announced"
+                <>
+                  Coming soon · <ComingSoonDay day={film.expectedPremiereDate} />
+                </>
               )}
             </span>
             <span aria-hidden="true">·</span>
@@ -117,7 +122,7 @@ export function FeaturedSlide({ film, priority }: { film: CatalogFilm; priority:
 /** Shown when no premieres are scheduled yet (or the catalog is unreachable). */
 export function EmptyHero() {
   return (
-    <HeroStage image="/placeholder/scene-aisle.jpg" priority>
+    <HeroStage art={{ landscape: "/placeholder/scene-aisle.jpg", portrait: "" }} priority>
       <div className="max-w-xl">
         <p className="animate-rise text-[0.7rem] font-bold tracking-[0.36em] text-brand-text uppercase">
           Koncave Cinema

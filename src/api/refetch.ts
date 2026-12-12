@@ -63,6 +63,7 @@ export const refetchAfter: Record<string, readonly string[]> = {
   attachTrailer: [...ADMIN_FILM, "/admin/videos", ...CATALOGUE],
   signImageUpload: [],
   completeImageUpload: [...ADMIN_FILM, ...CATALOGUE],
+  removePoster: [...ADMIN_FILM, ...CATALOGUE],
 
   // Admin: showtimes
   createShowtime: ["/admin/showtimes", ...ADMIN_FILM, ...CATALOGUE],
@@ -107,6 +108,7 @@ export const refreshesCatalog: ReadonlySet<string> = new Set([
   "unpublishMovie",
   "attachTrailer",
   "completeImageUpload",
+  "removePoster",
   "createShowtime",
   "updateShowtime",
   "cancelShowtime",

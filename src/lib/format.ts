@@ -118,6 +118,25 @@ export function formatShortDate(iso: string, timeZone?: string): string {
     .toUpperCase();
 }
 
+/**
+ * A coming-soon film's expected premiere: "20 January", with the year when it isn't this year in
+ * Lagos ("20 January 2027"). `day` is a Lagos calendar day ("2027-01-20"), read as that date
+ * with no timezone shift. Without `now` (the page before it's interactive), no year.
+ */
+export function formatPremiereDay(day: string, now: number | null): string {
+  const [year, month, date] = day.split("-").map(Number) as [number, number, number];
+  const thisYear =
+    now === null
+      ? year
+      : Number(dateFormat("en-GB", { year: "numeric", timeZone: HOME_TIME_ZONE }).format(now));
+  return dateFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    ...(year !== thisYear && { year: "numeric" }),
+    timeZone: "UTC",
+  }).format(Date.UTC(year, month - 1, date));
+}
+
 /** "2026-10-28": the calendar day of a moment in a timezone, for grouping by day */
 export function dayKey(time: number, timeZone?: string): string {
   return dateFormat("en-CA", { timeZone: zone(timeZone) }).format(new Date(time));

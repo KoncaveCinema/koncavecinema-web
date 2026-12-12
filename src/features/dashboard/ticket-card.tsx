@@ -61,7 +61,7 @@ export function TicketCard({ ticket }: { ticket: TicketDetail }) {
       {/* Clipped, so the still's hover zoom never spills past the fade */}
       <div className="relative min-h-36 overflow-hidden">
         <Image
-          src={ticket.posterLandscape}
+          src={ticket.posterLandscape || ticket.posterPortrait}
           alt=""
           fill
           sizes="(min-width: 640px) 12rem, 7.5rem"
