@@ -71,6 +71,8 @@ export const filmSchema = z
     watermarkMode: z.enum(WATERMARK_MODES),
     // Film details: all optional, as the API's CreateMovieDto takes them
     tagline: z.string().trim().max(150, "Keep the tagline to 150 characters."),
+    // A coming-soon film's expected premiere ("2027-01-20"), or empty for "date to be announced"
+    expectedPremiereDate: z.string(),
     // Empty: not set
     releaseYear: z
       .union([
@@ -149,6 +151,7 @@ function asInput(values: FilmValues): Required<FilmInput> {
     watermarkMode: values.watermarkMode,
     // An empty string is refused: no tagline is null
     tagline: values.tagline || null,
+    expectedPremiereDate: values.expectedPremiereDate || null,
     releaseYear: values.releaseYear,
     genres: values.genres,
     languages: values.languages,
@@ -169,6 +172,8 @@ export function toFilmInput(values: FilmValues, initial?: FilmValues): FilmInput
   const input = asInput(values);
   if (!initial) {
     const {
+      // Set when announcing or on a coming-soon film, never on a new draft
+      expectedPremiereDate: _premiere,
       producerName,
       distributorName,
       tagline,
@@ -267,7 +272,7 @@ export function parseCrew(text: string): PastedCredits<{ role: string; name: str
 
 /** The form's fields the API names at the start of its messages, e.g. "cast.3.name must be…" */
 const API_FIELD =
-  /^(title|synopsis|durationMinutes|ageRating|producerName|distributorName|producerRevenueSplit|watermarkMode|tagline|releaseYear|genres|languages|cast\.\d+\.(?:name|part)|crew\.\d+\.(?:role|name)|cast|crew)\b/;
+  /^(title|synopsis|durationMinutes|ageRating|producerName|distributorName|producerRevenueSplit|watermarkMode|tagline|expectedPremiereDate|releaseYear|genres|languages|cast\.\d+\.(?:name|part)|crew\.\d+\.(?:role|name)|cast|crew)\b/;
 
 /**
  * A VALIDATION_FAILED reply's messages, sorted: those that name a field go under it, the rest

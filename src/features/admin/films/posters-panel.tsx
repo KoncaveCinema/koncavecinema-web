@@ -7,12 +7,15 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { ErrorCode, toApiError } from "@/api";
+import { ConfirmDialog } from "@/components/console/confirm-dialog";
 import { Panel } from "@/components/console/panel";
 import { ImageUploadDialog, type PixelSize } from "@/components/console/upload-dialogs";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 import type { AdminFilm, PosterKind } from "@/api/admin/films-schemas";
 import { POSTER_RULES, posterProblem } from "./schemas";
-import { useUploadPoster } from "@/api/admin/films-api";
+import { useRemovePoster, useUploadPoster } from "@/api/admin/films-api";
 
 const SLOTS: {
   kind: PosterKind;
@@ -24,14 +27,14 @@ const SLOTS: {
 }[] = [
   {
     kind: "POSTER_LANDSCAPE",
-    label: "Landscape (required)",
+    label: "Landscape",
     ratio: 16 / 9,
     recommendedSize: { width: 1920, height: 1080 },
-    hint: "16:9, ideally 1920 × 1080 or larger. The hero, the film page and the watch room.",
+    hint: "16:9, ideally 1920 × 1080 or larger. The hero, the film page and the watch room; without it they show the portrait.",
   },
   {
     kind: "POSTER_PORTRAIT",
-    label: "Portrait (optional)",
+    label: "Portrait",
     ratio: 2 / 3,
     recommendedSize: { width: 1000, height: 1500 },
     hint: "2:3, ideally 1000 × 1500 or larger. Film cards and phones; without it they use the landscape poster.",
@@ -49,15 +52,25 @@ function uploadRefusal(error: unknown): string {
         : "The upload didn't finish. Try again.";
 }
 
+/** The API's word for removing the only poster of a film that's public */
+const ONLY_POSTER = "This is the film's only poster. Upload the other one before removing it.";
+
 function PosterSlot({ film, slot }: { film: AdminFilm; slot: (typeof SLOTS)[number] }) {
   const upload = useUploadPoster();
+  const remove = useRemovePoster();
   const [choosing, setChoosing] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const current = slot.kind === "POSTER_LANDSCAPE" ? film.posterLandscape : film.posterPortrait;
+  const other = slot.kind === "POSTER_LANDSCAPE" ? film.posterPortrait : film.posterLandscape;
+  // An announced or published film keeps at least one poster
+  const onlyPoster = film.status !== "DRAFT" && !other;
 
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-sm font-semibold">{slot.label}</p>
+        <p className="text-sm font-semibold">
+          {slot.label} <span className="font-normal text-white/55">· Recommended</span>
+        </p>
         <p className="text-xs text-white/55">JPEG, PNG or WebP · 5 MB</p>
       </div>
       <button
@@ -93,6 +106,44 @@ function PosterSlot({ film, slot }: { film: AdminFilm; slot: (typeof SLOTS)[numb
         )}
       </button>
       <p className="mt-2 text-xs text-white/55">{slot.hint}</p>
+      {current && (
+        <Tooltip>
+          {/* A disabled button gets no pointer events: the wrapper carries the tooltip */}
+          <TooltipTrigger asChild>
+            <span className="mt-3 inline-block">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={onlyPoster}
+                onClick={() => setRemoving(true)}
+              >
+                Remove
+              </Button>
+            </span>
+          </TooltipTrigger>
+          {onlyPoster && <TooltipContent>{ONLY_POSTER}</TooltipContent>}
+        </Tooltip>
+      )}
+
+      <ConfirmDialog
+        open={removing}
+        onOpenChange={setRemoving}
+        title="Remove this poster?"
+        description={`The ${slot.label.toLowerCase()} poster is deleted from storage.`}
+        confirmLabel="Remove"
+        pendingLabel="Removing…"
+        tone="danger"
+        onConfirm={async () => {
+          await remove.mutateAsync({ movieId: film.id, kind: slot.kind });
+          toast.success(`${slot.label} poster removed`);
+        }}
+        explainError={(error) =>
+          error.is(ErrorCode.MOVIE_MISSING_POSTERS)
+            ? ONLY_POSTER
+            : "The poster couldn't be removed. Try again."
+        }
+      />
 
       <ImageUploadDialog
         open={choosing}
@@ -113,13 +164,13 @@ function PosterSlot({ film, slot }: { film: AdminFilm; slot: (typeof SLOTS)[numb
   );
 }
 
-/** The film's two posters, each uploaded straight to the image host. */
+/** The film's two posters, each uploaded straight to the image host, and removable. */
 export function PostersPanel({ film }: { film: AdminFilm }) {
   return (
     <Panel
       id="posters"
       title="Posters"
-      description="The landscape poster is needed before the film is announced or published. The portrait is optional."
+      description="At least one poster is needed to announce or publish; please upload both."
     >
       <div className="grid gap-8 sm:grid-cols-[minmax(0,1fr)_14rem]">
         {SLOTS.map((slot) => (

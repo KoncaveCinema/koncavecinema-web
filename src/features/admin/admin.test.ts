@@ -115,7 +115,7 @@ describe("a film's readiness", () => {
     const [publish, play, optional] = readinessGroups({ readiness: ready });
     expect(publish?.items.map((item) => item.label)).toEqual([
       "Trailer attached",
-      "Landscape poster",
+      "A poster, landscape or portrait",
     ]);
     expect(play?.items.map((item) => item.label)).toEqual(["Master video attached"]);
     expect(optional?.title).toBe("Optional");
@@ -251,6 +251,7 @@ describe("audit actions", () => {
       distributorName: "",
       watermarkMode: "SUBTLE",
       tagline: "",
+      expectedPremiereDate: "",
       releaseYear: "",
       genres: [],
       languages: [],

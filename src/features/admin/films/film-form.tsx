@@ -13,6 +13,7 @@ import { ratingDescription, ratingLabel } from "@/lib/format";
 import type { FilmInput, FilmUpdate } from "@/api/admin/films-schemas";
 import { GENRES } from "@/api/movies/movies-schemas";
 import { CastFields, CrewFields, TagsField } from "./credit-fields";
+import { PremiereDateField } from "./premiere-date-field";
 import {
   AGE_RATINGS,
   COMMON_LANGUAGES,
@@ -42,6 +43,7 @@ export const FILM_DEFAULTS: FilmValues = {
   producerRevenueSplit: undefined,
   watermarkMode: "SUBTLE",
   tagline: "",
+  expectedPremiereDate: "",
   releaseYear: null,
   genres: [],
   languages: [],
@@ -102,6 +104,7 @@ export function FilmForm({
   pendingLabel,
   onCancel,
   splitLocked = false,
+  premiereDate = false,
   ...mode
 }: Mode & {
   submitLabel: string;
@@ -109,6 +112,8 @@ export function FilmForm({
   onCancel?: () => void;
   /** A pass for the film has been paid: the producer's share is fixed, and isn't sent */
   splitLocked?: boolean;
+  /** A coming-soon film: its expected premiere can be set or moved here */
+  premiereDate?: boolean;
 }) {
   const editing = mode.initial !== undefined;
   const [failure, setFailure] = useState<string | null>(null);
@@ -206,6 +211,18 @@ export function FilmForm({
             className={cn(fieldClass, "h-auto resize-y py-3")}
           />
         </Field>
+        {premiereDate && (
+          <div className="sm:col-span-2">
+            <Controller
+              control={control}
+              name="expectedPremiereDate"
+              render={({ field }) => (
+                <PremiereDateField value={field.value ?? ""} onChange={field.onChange} />
+              )}
+            />
+            <FieldError message={errors.expectedPremiereDate?.message} />
+          </div>
+        )}
         <Field
           id="durationMinutes"
           label="Runtime (minutes)"

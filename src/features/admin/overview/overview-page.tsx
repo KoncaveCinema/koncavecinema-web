@@ -57,7 +57,7 @@ const MISSING_LABEL: Record<PublishRequirement, string> = {
   certificate: "No certificate",
   "master video": "No master",
   trailer: "No trailer",
-  posters: "No landscape poster",
+  posters: "No poster",
 };
 
 /** One period's takings: the gross in display type, then how it splits. */

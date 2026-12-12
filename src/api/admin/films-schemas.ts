@@ -93,6 +93,11 @@ export const adminFilmSchema = z.object({
   producerRevenueSplit: z.union([z.number(), z.string()]).transform(Number),
   /** When it was announced as coming soon; null for a draft never announced */
   announcedAt: z.iso.datetime().nullable(),
+  /**
+   * A coming-soon film's expected premiere, a Lagos calendar day ("2027-01-20"), or null for "date
+   * to be announced". Display only; missing on an API without it yet
+   */
+  expectedPremiereDate: z.string().nullable().default(null),
   // Film details: optional, editable at any status, shown on the public pages at once
   tagline: z.string().nullable(),
   releaseYear: z.number().nullable(),
@@ -157,6 +162,8 @@ export interface FilmInput {
   watermarkMode?: WatermarkMode;
   /** null clears it; an empty string is refused */
   tagline?: string | null;
+  /** A coming-soon film's expected premiere ("2027-01-20", today or later); null clears it */
+  expectedPremiereDate?: string | null;
   /** A number, 1900 to next year; null clears it */
   releaseYear?: number | null;
   // Lists are replaced whole: the complete list in its order, [] to empty it, never null
