@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
 
+import { LandscapeArt } from "@/components/cinema/landscape-art";
 import { RatingBadge } from "@/components/cinema/badges";
 import { ScreeningStatus } from "@/components/cinema/live-time";
 import { formatMoney } from "@/lib/format";
@@ -38,13 +38,13 @@ export function MovieCard({
         className="relative block aspect-16/10 overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-white/8 transition-shadow duration-300 group-hover:ring-white/25"
       >
         <ViewTransition name={filmArtTransition(film.slug)}>
-          <Image
-            src={film.posterLandscape}
+          <LandscapeArt
+            landscape={film.posterLandscape}
+            portrait={film.posterPortrait}
             alt=""
-            fill
             priority={priority}
             sizes="(min-width: 1280px) 30vw, (min-width: 768px) 45vw, 92vw"
-            className="object-cover transition-transform duration-700 ease-cinema group-hover:scale-[1.04]"
+            className="transition-transform duration-700 ease-cinema group-hover:scale-[1.04]"
           />
         </ViewTransition>
         <div

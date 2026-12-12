@@ -64,7 +64,7 @@ function PassCard({ ticket }: { ticket: TicketDetail }) {
       <div>
         <div className="relative aspect-21/9">
           <Image
-            src={ticket.posterLandscape}
+            src={ticket.posterLandscape || ticket.posterPortrait}
             alt=""
             fill
             priority

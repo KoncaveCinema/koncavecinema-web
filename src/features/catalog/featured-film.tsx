@@ -1,8 +1,8 @@
 import { ArrowRight } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
 
+import { LandscapeArt } from "@/components/cinema/landscape-art";
 import { RatingBadge } from "@/components/cinema/badges";
 import { ScreeningStatus } from "@/components/cinema/live-time";
 
@@ -25,13 +25,13 @@ export function FeaturedFilm({ film }: { film: CatalogFilm }) {
     <article className="relative isolate overflow-hidden rounded-3xl bg-surface-1 ring-1 ring-white/8">
       <div className="relative aspect-4/3 sm:aspect-video lg:absolute lg:inset-0 lg:aspect-auto">
         <ViewTransition name={filmArtTransition(film.slug)}>
-          <Image
-            src={film.posterLandscape}
+          <LandscapeArt
+            landscape={film.posterLandscape}
+            portrait={film.posterPortrait}
             alt=""
-            fill
             priority
             sizes="(min-width: 1440px) 1312px, 100vw"
-            className="-z-10 object-cover"
+            className="-z-10"
           />
         </ViewTransition>
         <div

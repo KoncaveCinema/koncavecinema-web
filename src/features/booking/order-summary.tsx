@@ -24,7 +24,13 @@ export function OrderSummaryContent({ ticket }: { ticket: TicketDetail }) {
       {ticket.lockExpiresAt && <HoldTimer lockExpiresAt={ticket.lockExpiresAt} />}
       <div className="flex gap-4">
         <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-lg">
-          <Image src={ticket.posterLandscape} alt="" fill sizes="7rem" className="object-cover" />
+          <Image
+            src={ticket.posterLandscape || ticket.posterPortrait}
+            alt=""
+            fill
+            sizes="7rem"
+            className="object-cover"
+          />
         </div>
         <div className="min-w-0">
           <p className="leading-tight font-semibold">{ticket.movieTitle}</p>

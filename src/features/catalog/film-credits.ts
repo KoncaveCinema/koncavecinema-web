@@ -65,7 +65,7 @@ export function movieStructuredData(film: FilmDetail): object {
     name: film.title,
     description: film.tagline ?? film.synopsis,
     url: absoluteUrl(`/movies/${film.slug}`),
-    image: film.posterLandscape,
+    image: film.posterLandscape || film.posterPortrait,
     duration: `PT${film.durationMinutes}M`,
     ...(film.releaseYear && { datePublished: String(film.releaseYear) }),
     ...(film.genres.length > 0 && { genre: film.genres }),

@@ -34,6 +34,7 @@ function filmFields(movie: MovieListItem | MovieDetail): FilmFields {
     status: movie.status,
     trailerUrl: movie.trailerStreamUrl || null,
     tagline: movie.tagline,
+    expectedPremiereDate: movie.expectedPremiereDate,
     releaseYear: movie.releaseYear,
     genres: movie.genres,
     posterLandscape: movie.posterLandscape,

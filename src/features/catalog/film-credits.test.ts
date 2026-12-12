@@ -27,6 +27,7 @@ const older: FilmDetail = {
   status: "PUBLISHED",
   trailerUrl: null,
   tagline: null,
+  expectedPremiereDate: null,
   releaseYear: null,
   genres: [],
   posterLandscape: "https://res.cloudinary.com/koncave/landscape.jpg",

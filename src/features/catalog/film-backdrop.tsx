@@ -1,5 +1,6 @@
-import Image from "next/image";
 import { ViewTransition, type ReactNode } from "react";
+
+import { LandscapeArt } from "@/components/cinema/landscape-art";
 
 import { filmArtTransition } from "./screening";
 
@@ -11,12 +12,15 @@ import { filmArtTransition } from "./screening";
  */
 export function FilmBackdrop({
   slug,
-  image,
+  landscape,
+  portrait,
   title,
   children,
 }: {
   slug: string;
-  image: string;
+  /** The landscape poster, or "" when there's only the portrait (shown whole) */
+  landscape: string;
+  portrait: string;
   title: string;
   children: ReactNode;
 }) {
@@ -24,13 +28,13 @@ export function FilmBackdrop({
     <section className="relative isolate flex flex-col justify-end overflow-hidden pt-[42svh] pb-10 sm:min-h-[80svh] sm:pt-28 sm:pb-12 lg:min-h-[78svh] lg:pb-16">
       <div className="absolute inset-x-0 top-0 -z-20 h-[54svh] sm:h-full">
         <ViewTransition name={filmArtTransition(slug)}>
-          <Image
-            src={image}
+          <LandscapeArt
+            landscape={landscape}
+            portrait={portrait}
             alt={`${title} still`}
-            fill
             priority
             sizes="100vw"
-            className="object-cover object-[center_25%]"
+            className="object-[center_25%]"
           />
         </ViewTransition>
         {/* A flat dim over the whole still, so bright art still contrasts with white text */}

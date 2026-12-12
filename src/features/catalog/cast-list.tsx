@@ -6,7 +6,7 @@ import type { CastMember } from "@/api/movies/movies-schemas";
 import { Button } from "@/components/ui/button";
 
 /** How many credits show before "Show all" */
-const FIRST = 8;
+const FIRST = 10;
 
 /** A film's cast in billing order, each with the part they play when it's credited */
 export function CastList({ cast }: { cast: CastMember[] }) {

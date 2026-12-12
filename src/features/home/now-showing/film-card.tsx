@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 
+import { LandscapeArt } from "@/components/cinema/landscape-art";
 import { RatingBadge } from "@/components/cinema/badges";
 import { LocalTime, ScreeningStatus } from "@/components/cinema/live-time";
 import { lowestPrice } from "@/features/catalog/screening";
@@ -16,12 +16,12 @@ export function FilmCard({ screening }: { screening: Screening }) {
   return (
     <article className="group relative flex w-76 reveal flex-col overflow-hidden rounded-3xl border border-white/8 bg-surface-2 transition-[transform,border-color] duration-500 ease-cinema hover:-translate-y-1.5 hover:border-brand/40 sm:w-auto">
       <div className="relative aspect-16/10 overflow-hidden">
-        <Image
-          src={film.posterLandscape}
+        <LandscapeArt
+          landscape={film.posterLandscape}
+          portrait={film.posterPortrait}
           alt={`${film.title} key art`}
-          fill
           sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 19rem"
-          className="mask-[linear-gradient(to_bottom,#000_50%,transparent_88%)] object-cover transition-transform duration-700 ease-cinema group-hover:scale-[1.05]"
+          className="mask-[linear-gradient(to_bottom,#000_50%,transparent_88%)] transition-transform duration-700 ease-cinema group-hover:scale-[1.05]"
         />
         <div
           aria-hidden="true"

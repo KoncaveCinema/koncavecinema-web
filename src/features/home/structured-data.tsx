@@ -28,7 +28,7 @@ export async function HomeStructuredData() {
         name: film.title,
         description: film.synopsis,
         url,
-        image: absoluteUrl(film.posterLandscape),
+        image: absoluteUrl(film.posterLandscape || film.posterPortrait),
         startDate: next.startTime,
         endDate: next.endTime,
         eventStatus: "https://schema.org/EventScheduled",

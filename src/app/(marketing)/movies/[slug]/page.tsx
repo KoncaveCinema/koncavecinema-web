@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { RatingBadge } from "@/components/cinema/badges";
-import { ScreeningStatus } from "@/components/cinema/live-time";
+import { ComingSoonDay, PremiereDay, ScreeningStatus } from "@/components/cinema/live-time";
 import { ShareButton } from "@/components/cinema/share-button";
 import { TrailerButton } from "@/components/cinema/trailer-button";
 import { Badge } from "@/components/ui/badge";
@@ -46,7 +46,9 @@ export async function generateMetadata({ params }: PageProps<"/movies/[slug]">):
     title: film.title,
     description: film.synopsis,
     alternates: { canonical: `/movies/${film.slug}` },
-    openGraph: { images: [{ url: film.posterLandscape, alt: `${film.title} still` }] },
+    openGraph: {
+      images: [{ url: film.posterLandscape || film.posterPortrait, alt: `${film.title} still` }],
+    },
   };
 }
 
@@ -67,8 +69,8 @@ function CrewList({
     <dl className={cn("space-y-4", className)}>
       {crew.map((credit) => (
         <div key={credit.role}>
-          <dt className="text-xs text-white/55">{credit.role}</dt>
-          <dd className="mt-1 text-sm leading-snug">{credit.names.join(", ")}</dd>
+          <dt className="text-[0.8125rem] text-white/65">{credit.role}</dt>
+          <dd className="mt-1 text-[0.9375rem] leading-snug">{credit.names.join(", ")}</dd>
         </div>
       ))}
     </dl>
@@ -116,7 +118,11 @@ export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) 
     ...(film.languages.length ? [{ term: "Languages", detail: film.languages.join(", ") }] : []),
     {
       term: "Showtimes",
-      detail: comingSoon ? "To be announced" : `${film.showtimeCount} scheduled`,
+      detail: comingSoon ? (
+        <ComingSoonDay day={film.expectedPremiereDate} />
+      ) : (
+        `${film.showtimeCount} scheduled`
+      ),
     },
   ];
 
@@ -127,13 +133,24 @@ export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) 
         // Escaped by jsonLd(), so catalog text cannot break out of the script
         dangerouslySetInnerHTML={{ __html: jsonLd(movieStructuredData(film)) }}
       />
-      <FilmBackdrop slug={film.slug} image={film.posterLandscape} title={film.title}>
+      <FilmBackdrop
+        slug={film.slug}
+        landscape={film.posterLandscape}
+        portrait={film.posterPortrait}
+        title={film.title}
+      >
         <div className="max-w-2xl">
           <div className="flex animate-rise flex-wrap items-center gap-2.5">
             {next && <ScreeningStatus startTime={next.startTime} endTime={next.endTime} />}
             {comingSoon && (
               <span className="inline-flex h-7 items-center rounded-full border border-white/12 bg-black/55 px-3 text-xs font-semibold tracking-wide backdrop-blur-md">
                 Coming soon
+                {film.expectedPremiereDate && (
+                  <>
+                    {" · "}
+                    <PremiereDay day={film.expectedPremiereDate} />
+                  </>
+                )}
               </span>
             )}
             <RatingBadge rating={film.ageRating} />
@@ -213,7 +230,16 @@ export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) 
             {comingSoon ? (
               <div className="flex items-center gap-4 rounded-2xl border border-dashed border-white/12 p-8 text-muted-foreground">
                 <CalendarClock className="size-6 shrink-0 text-white/40" aria-hidden="true" />
-                <p>Screenings will be announced soon.</p>
+                <p>
+                  {film.expectedPremiereDate ? (
+                    <>
+                      Expected to premiere on <PremiereDay day={film.expectedPremiereDate} />.
+                      Screenings will be announced soon.
+                    </>
+                  ) : (
+                    "Screenings will be announced soon."
+                  )}
+                </p>
               </div>
             ) : (
               <FilmShowtimes slug={film.slug} showtimes={film.showtimes} />

@@ -61,6 +61,11 @@ const filmFields = {
   posterLandscape: z.string(),
   posterPortrait: z.string(),
   status: publicFilmStatusSchema,
+  /**
+   * A coming-soon film's expected premiere, a Lagos calendar day ("2027-01-20"), or null for "date
+   * to be announced". Display only; missing on an API without it yet
+   */
+  expectedPremiereDate: z.string().nullable().default(null),
   // Film details (API feat/film-credits): every one may be unset on an older film
   /** A one-line hook; null when not set */
   tagline: z.string().nullable(),
