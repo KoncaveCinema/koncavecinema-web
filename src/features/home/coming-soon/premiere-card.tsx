@@ -108,7 +108,13 @@ export function AnnouncedCard({ film }: { film: CatalogFilm }) {
   return (
     <PosterCard film={film} ribbon={<ComingSoonDay day={film.expectedPremiereDate} />} muted>
       {film.trailerUrl && (
-        <TrailerButton src={film.trailerUrl} title={film.title} size="sm" className="flex-1" />
+        <TrailerButton
+          src={film.trailerUrl}
+          title={film.title}
+          slug={film.slug}
+          size="sm"
+          className="flex-1"
+        />
       )}
     </PosterCard>
   );

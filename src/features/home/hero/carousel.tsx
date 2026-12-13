@@ -6,18 +6,30 @@ import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
 const SLIDE_MS = 9000;
+/** The cross-fade between slides, matching `duration-1000` */
+const FADE_MS = 1000;
 
 /**
  * Rotating premiere billboard. The first slide is server-rendered (it holds the LCP image); the
  * others mount once the browser is idle, so they never compete with it. Advancing is driven by
  * the CSS progress animation (no JavaScript timers), pauses on hover, focus and off-screen tabs,
- * and is disabled for people who prefer reduced motion.
+ * stops for the rest of the visit at the first tap or click (phones have no hover), and is
+ * disabled for people who prefer reduced motion.
  */
 export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: string[] }) {
   const [active, setActive] = useState(0);
   const [restMounted, setRestMounted] = useState(false);
   const [paused, setPaused] = useState(false);
-  const autoplay = !usePrefersReducedMotion();
+  const [stopped, setStopped] = useState(false);
+  // The slide that takes taps: during a change, the one mostly in view (the outgoing slide for
+  // the first half of the fade, the incoming one after), so a tap lands on what is seen
+  const [tappable, setTappable] = useState(0);
+  const autoplay = !usePrefersReducedMotion() && !stopped;
+
+  useEffect(() => {
+    const handle = setTimeout(() => setTappable(active), FADE_MS / 2);
+    return () => clearTimeout(handle);
+  }, [active]);
 
   useEffect(() => {
     const idle =
@@ -39,6 +51,7 @@ export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: 
       onPointerLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
+      onClickCapture={() => setStopped(true)}
       onKeyDown={(event) => {
         if (event.key === "ArrowRight") go(active + 1);
         if (event.key === "ArrowLeft") go(active - 1);
@@ -58,11 +71,14 @@ export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: 
             role="group"
             aria-roledescription="slide"
             aria-label={`${index + 1} of ${count}: ${labels[index]}`}
-            inert={!isActive}
+            inert={index !== tappable}
+            // A tap on the outgoing slide keeps it in view
+            onClickCapture={() => setActive(index)}
             className={cn(
               "transition-opacity duration-1000 ease-out",
               index === 0 ? "relative" : "absolute inset-0",
-              isActive ? "z-10 opacity-100" : "z-0 opacity-0",
+              isActive ? "opacity-100" : "opacity-0",
+              index === tappable ? "z-10" : "z-0",
             )}
           >
             {slide}
