@@ -37,6 +37,11 @@ describe("what reaches Sentry", () => {
     expect(isReportable(apiError(502, ErrorCode.NETWORK_ERROR))).toBe(false);
   });
 
+  it("drops what the browser cancelled on purpose", () => {
+    expect(isReportable(new DOMException("The operation was aborted.", "AbortError"))).toBe(false);
+    expect(isReportable(new DOMException("Not allowed", "NotAllowedError"))).toBe(true);
+  });
+
   it("tags an API failure Sentry caught with the request ID, and drops a refusal", () => {
     const event: ErrorEvent = { type: undefined, tags: { turbopack: true } };
     expect(
