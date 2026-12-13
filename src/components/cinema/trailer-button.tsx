@@ -146,8 +146,11 @@ export function TrailerButton({
             href={`/movies/${slug}?teaser`}
             prefetch={false}
             onClick={(event) => {
-              // The dialog instead of the link; preventing it also skips the trigger's own toggle
+              // The dialog instead of the link; preventing it also skips the trigger's own toggle.
+              // Kept from the page's top loader too, which starts on any link click and would
+              // wait for a navigation that never comes
               event.preventDefault();
+              event.stopPropagation();
               setOpen(true);
             }}
           >

@@ -12,19 +12,17 @@ const FADE_MS = 1000;
 /**
  * Rotating premiere billboard. The first slide is server-rendered (it holds the LCP image); the
  * others mount once the browser is idle, so they never compete with it. Advancing is driven by
- * the CSS progress animation (no JavaScript timers), pauses on hover, focus and off-screen tabs,
- * stops for the rest of the visit at the first tap or click (phones have no hover), and is
- * disabled for people who prefer reduced motion.
+ * the CSS progress animation (no JavaScript timers), pauses on hover, keyboard focus and
+ * off-screen tabs, and is disabled for people who prefer reduced motion.
  */
 export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: string[] }) {
   const [active, setActive] = useState(0);
   const [restMounted, setRestMounted] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [stopped, setStopped] = useState(false);
   // The slide that takes taps: during a change, the one mostly in view (the outgoing slide for
   // the first half of the fade, the incoming one after), so a tap lands on what is seen
   const [tappable, setTappable] = useState(0);
-  const autoplay = !usePrefersReducedMotion() && !stopped;
+  const autoplay = !usePrefersReducedMotion();
 
   useEffect(() => {
     const handle = setTimeout(() => setTappable(active), FADE_MS / 2);
@@ -49,9 +47,9 @@ export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: 
       className="relative"
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
+      // Keyboard focus only: a tapped bar keeps focus on phones, which would pause it for good
+      onFocusCapture={(event) => setPaused(event.target.matches(":focus-visible"))}
       onBlurCapture={() => setPaused(false)}
-      onClickCapture={() => setStopped(true)}
       onKeyDown={(event) => {
         if (event.key === "ArrowRight") go(active + 1);
         if (event.key === "ArrowLeft") go(active - 1);

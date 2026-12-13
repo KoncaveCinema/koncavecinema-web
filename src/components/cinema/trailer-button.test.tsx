@@ -33,6 +33,15 @@ describe("trailer button", () => {
     expect(window.location.pathname).toBe("/");
   });
 
+  it("keeps the click from the page's top loader, which would wait for a navigation", async () => {
+    const topLoader = vi.fn();
+    document.addEventListener("click", topLoader);
+    render(<TrailerButton {...teaser} />);
+    await userEvent.click(screen.getByRole("link", { name: /watch teaser/i }));
+    document.removeEventListener("click", topLoader);
+    expect(topLoader).not.toHaveBeenCalled();
+  });
+
   it("opens on arrival by the teaser link, and drops it from the address when closed", async () => {
     window.history.replaceState(null, "", "/movies/the-film?teaser");
     render(<TrailerButton {...teaser} />);
