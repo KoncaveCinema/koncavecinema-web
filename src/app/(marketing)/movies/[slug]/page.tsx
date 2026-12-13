@@ -203,7 +203,9 @@ export default async function FilmPage({ params }: PageProps<"/movies/[slug]">) 
                 </a>
               </Button>
             )}
-            {film.trailerUrl && <TrailerButton src={film.trailerUrl} title={film.title} />}
+            {film.trailerUrl && (
+              <TrailerButton src={film.trailerUrl} title={film.title} slug={film.slug} />
+            )}
             <ShareButton title={film.title} path={`/movies/${film.slug}`} />
           </div>
         </div>

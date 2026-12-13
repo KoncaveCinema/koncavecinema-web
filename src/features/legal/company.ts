@@ -9,7 +9,7 @@ import { SUPPORT_EMAIL } from "@/features/support/content";
  */
 export const COMPANY = {
   /** The registered company name */
-  legalName: "Koncave Cinema Limited",
+  legalName: "Koncave Cinema Nig Limited",
   /** The CAC registration number, without "RC" */
   rcNumber: null as string | null,
   registeredAddress: null as string | null,

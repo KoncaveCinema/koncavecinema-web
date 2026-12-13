@@ -26,6 +26,8 @@ export const dataCollection = {
 
 /** Whether an error is worth a report */
 export function isReportable(error: unknown): boolean {
+  // Something cancelled on purpose: a teaser paused or closed mid-load, a request no longer needed
+  if (error instanceof DOMException && error.name === "AbortError") return false;
   if (isApiError(error)) return error.status >= 500 && error.code !== ErrorCode.NETWORK_ERROR;
   return true;
 }
