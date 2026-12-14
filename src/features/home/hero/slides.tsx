@@ -105,9 +105,7 @@ export function FeaturedSlide({ film, priority }: { film: CatalogFilm; priority:
           )}
 
           {/* Teaser: Streamable links embed, HLS streams play in our own player */}
-          {film.trailerUrl && (
-            <TrailerButton src={film.trailerUrl} title={film.title} slug={film.slug} />
-          )}
+          {film.trailerUrl && <TrailerButton src={film.trailerUrl} title={film.title} />}
 
           <Button asChild size="xl" variant="glass">
             <Link href="/#how-it-works">

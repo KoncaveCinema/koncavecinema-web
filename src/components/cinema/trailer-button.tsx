@@ -1,8 +1,7 @@
 "use client";
 
 import { Play } from "lucide-react";
-import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -97,66 +96,24 @@ function TeaserVideo({ src, title }: { src: string; title: string }) {
   return <NativeTeaserVideo src={src} title={title} />;
 }
 
-/** The address is read once; the page's own link changes don't concern the teaser */
-const noUpdates = () => () => {};
-
-/**
- * The teaser's button. It is a link to the film page with the teaser open, so a tap before the
- * page's code has started (on a slow connection) still gets somewhere; once it has, the tap opens
- * the dialog here instead, and arriving at that link opens the teaser on the film page.
- */
 export function TrailerButton({
   src,
   title,
-  slug,
   size = "xl",
   className,
 }: {
   src: string;
   title: string;
-  slug: string;
   size?: "xl" | "sm";
   className?: string;
 }) {
-  // Arrived by the teaser link: open until closed (the server never opens it)
-  const linked = useSyncExternalStore(
-    noUpdates,
-    () =>
-      window.location.pathname === `/movies/${slug}` &&
-      new URLSearchParams(window.location.search).has("teaser"),
-    () => false,
-  );
-  const [chosen, setChosen] = useState<boolean>();
-  const open = chosen ?? linked;
-  const setOpen = (next: boolean) => {
-    setChosen(next);
-    if (!next && linked) {
-      // Closed: the address loses `?teaser`, so a reload or a shared link doesn't reopen it
-      const url = new URL(window.location.href);
-      url.searchParams.delete("teaser");
-      window.history.replaceState(window.history.state, "", url);
-    }
-  };
-
+  const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button asChild variant="glass" size={size} className={className}>
-          <Link
-            href={`/movies/${slug}?teaser`}
-            prefetch={false}
-            onClick={(event) => {
-              // The dialog instead of the link; preventing it also skips the trigger's own toggle.
-              // Kept from the page's top loader too, which starts on any link click and would
-              // wait for a navigation that never comes
-              event.preventDefault();
-              event.stopPropagation();
-              setOpen(true);
-            }}
-          >
-            <Play data-icon="inline-start" className="fill-current" />
-            Watch teaser
-          </Link>
+        <Button variant="glass" size={size} className={className}>
+          <Play data-icon="inline-start" className="fill-current" />
+          Watch teaser
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-[min(92vw,64rem)] gap-4 border-white/10 bg-black p-3 sm:max-w-[min(92vw,64rem)] sm:p-4">
