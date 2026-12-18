@@ -15,7 +15,8 @@ export function allScreenings(films: CatalogFilm[]): Screening[] {
 
 /**
  * The lowest of the API's own figures across showtimes: a room's total when a tier is given,
- * otherwise the Individual seat (`priceFrom`). Never a computed price.
+ * otherwise the cheapest one-seat price, Solo or Public Hall (`priceFrom`). Never a computed
+ * price.
  */
 export function lowestPrice(
   showtimes: CatalogShowtime[],

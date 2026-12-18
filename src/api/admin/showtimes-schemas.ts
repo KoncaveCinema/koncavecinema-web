@@ -5,7 +5,7 @@ import { ticketTierSchema } from "../showtimes/showtimes-schemas";
 
 /*
  * The admin showtime replies the console reads, checked against koncavecinema-api's
- * openapi.json (dev, 258ce4f).
+ * openapi.json (dev, cc47b77).
  */
 
 /** The API's rule: LIVE until the last pass's end of access, then PAST */
@@ -42,6 +42,12 @@ export const adminShowtimePageSchema = pageSchema(adminShowtimeListItemSchema);
 /** GET /admin/showtimes/:id: sales by room, suites and the money */
 export const adminShowtimeSchema = z.object({
   ...showtimeBase,
+  /** The room prices staff set; null when the room keeps its default */
+  publicPrice: z.number().nullable(),
+  suite5Price: z.number().nullable(),
+  suite10Price: z.number().nullable(),
+  /** What each room costs before VAT and fees: the price set, or the room's default */
+  effectivePrices: z.record(ticketTierSchema, z.number()),
   tiers: z.array(z.object({ tier: ticketTierSchema, sold: z.number(), holds: z.number() })),
   suites: z.array(
     z.object({
@@ -80,7 +86,13 @@ export type ShowtimeCancellation = z.infer<typeof showtimeCancellationSchema>;
 export interface ShowtimeInput {
   movieId: string;
   startTime: string;
+  /** The Solo Room's price for one seat */
   basePrice: number;
+  /** One Public Hall seat; null (or left out) prices it at the base price */
+  publicPrice?: number | null;
+  /** A whole suite; null (or left out) prices it at its minimum (SUITE_PRICE_BELOW_MINIMUM) */
+  suite5Price?: number | null;
+  suite10Price?: number | null;
   /** Naira only (API df3a80a): anything else is CURRENCY_NOT_OFFERED */
   currency?: "NGN";
 }

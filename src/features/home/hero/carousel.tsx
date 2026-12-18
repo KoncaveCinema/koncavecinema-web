@@ -6,23 +6,35 @@ import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
 const SLIDE_MS = 9000;
+/** The cross-fade between slides, matching `duration-1000` */
+const FADE_MS = 1000;
 
 /**
  * Rotating premiere billboard. The first slide is server-rendered (it holds the LCP image); the
- * others mount once the browser is idle, so they never compete with it. Advancing is driven by
- * the CSS progress animation (no JavaScript timers), pauses on hover, focus and off-screen tabs,
- * and is disabled for people who prefer reduced motion.
+ * next one mounts once the browser is idle, so it never competes with it, and each later one
+ * as the slide before it shows, so a visitor who leaves early never downloads them. Advancing is
+ * driven by the CSS progress animation (no JavaScript timers), pauses on hover, keyboard focus
+ * and off-screen tabs, and is disabled for people who prefer reduced motion.
  */
 export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: string[] }) {
   const [active, setActive] = useState(0);
-  const [restMounted, setRestMounted] = useState(false);
+  // The furthest slide mounted (with its image): always one ahead of the one showing
+  const [reach, setReach] = useState(0);
   const [paused, setPaused] = useState(false);
+  // The slide that takes taps: during a change, the one mostly in view (the outgoing slide for
+  // the first half of the fade, the incoming one after), so a tap lands on what is seen
+  const [tappable, setTappable] = useState(0);
   const autoplay = !usePrefersReducedMotion();
+
+  useEffect(() => {
+    const handle = setTimeout(() => setTappable(active), FADE_MS / 2);
+    return () => clearTimeout(handle);
+  }, [active]);
 
   useEffect(() => {
     const idle =
       window.requestIdleCallback ?? ((callback: () => void) => setTimeout(callback, 1200));
-    const handle = idle(() => setRestMounted(true));
+    const handle = idle(() => setReach((furthest) => Math.max(furthest, 1)));
     return () => {
       if (typeof handle === "number" && window.cancelIdleCallback)
         window.cancelIdleCallback(handle);
@@ -30,14 +42,19 @@ export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: 
   }, []);
 
   const count = slides.length;
-  const go = (index: number) => setActive(((index % count) + count) % count);
+  const go = (index: number) => {
+    const next = ((index % count) + count) % count;
+    setActive(next);
+    setReach((furthest) => Math.max(furthest, next + 1));
+  };
 
   return (
     <div
       className="relative"
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
+      // Keyboard focus only: a tapped bar keeps focus on phones, which would pause it for good
+      onFocusCapture={(event) => setPaused(event.target.matches(":focus-visible"))}
       onBlurCapture={() => setPaused(false)}
       onKeyDown={(event) => {
         if (event.key === "ArrowRight") go(active + 1);
@@ -48,7 +65,7 @@ export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: 
       aria-label="Featured premieres"
     >
       {slides.map((slide, index) => {
-        if (index > 0 && !restMounted) return null;
+        if (index > reach) return null;
         const isActive = index === active;
         return (
           <div
@@ -58,11 +75,14 @@ export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: 
             role="group"
             aria-roledescription="slide"
             aria-label={`${index + 1} of ${count}: ${labels[index]}`}
-            inert={!isActive}
+            inert={index !== tappable}
+            // A tap on the outgoing slide keeps it in view
+            onClickCapture={() => setActive(index)}
             className={cn(
               "transition-opacity duration-1000 ease-out",
               index === 0 ? "relative" : "absolute inset-0",
-              isActive ? "z-10 opacity-100" : "z-0 opacity-0",
+              isActive ? "opacity-100" : "opacity-0",
+              index === tappable ? "z-10" : "z-0",
             )}
           >
             {slide}

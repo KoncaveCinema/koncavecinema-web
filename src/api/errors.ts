@@ -119,6 +119,7 @@ export const ErrorCode = {
   PRICE_LOCKED_AFTER_SALES: "PRICE_LOCKED_AFTER_SALES", // 409
   PRICE_OUT_OF_RANGE: "PRICE_OUT_OF_RANGE", // 400, the range is a finance setting; message names it
   CURRENCY_NOT_OFFERED: "CURRENCY_NOT_OFFERED", // 400, showtimes are NGN only
+  SUITE_PRICE_BELOW_MINIMUM: "SUITE_PRICE_BELOW_MINIMUM", // 400, details { tier, minimum }
   SHOWTIME_ALREADY_STARTED: "SHOWTIME_ALREADY_STARTED", // 400
   SHOWTIME_CANCELLED: "SHOWTIME_CANCELLED", // 400 to members, 409 to staff
   LAST_SUPER_ADMIN: "LAST_SUPER_ADMIN", // 400 (yourself) or 409 (the last one)
