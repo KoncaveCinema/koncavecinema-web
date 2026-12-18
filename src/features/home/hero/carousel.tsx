@@ -11,13 +11,15 @@ const FADE_MS = 1000;
 
 /**
  * Rotating premiere billboard. The first slide is server-rendered (it holds the LCP image); the
- * others mount once the browser is idle, so they never compete with it. Advancing is driven by
- * the CSS progress animation (no JavaScript timers), pauses on hover, keyboard focus and
- * off-screen tabs, and is disabled for people who prefer reduced motion.
+ * next one mounts once the browser is idle, so it never competes with it, and each later one
+ * as the slide before it shows, so a visitor who leaves early never downloads them. Advancing is
+ * driven by the CSS progress animation (no JavaScript timers), pauses on hover, keyboard focus
+ * and off-screen tabs, and is disabled for people who prefer reduced motion.
  */
 export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: string[] }) {
   const [active, setActive] = useState(0);
-  const [restMounted, setRestMounted] = useState(false);
+  // The furthest slide mounted (with its image): always one ahead of the one showing
+  const [reach, setReach] = useState(0);
   const [paused, setPaused] = useState(false);
   // The slide that takes taps: during a change, the one mostly in view (the outgoing slide for
   // the first half of the fade, the incoming one after), so a tap lands on what is seen
@@ -32,7 +34,7 @@ export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: 
   useEffect(() => {
     const idle =
       window.requestIdleCallback ?? ((callback: () => void) => setTimeout(callback, 1200));
-    const handle = idle(() => setRestMounted(true));
+    const handle = idle(() => setReach((furthest) => Math.max(furthest, 1)));
     return () => {
       if (typeof handle === "number" && window.cancelIdleCallback)
         window.cancelIdleCallback(handle);
@@ -40,7 +42,11 @@ export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: 
   }, []);
 
   const count = slides.length;
-  const go = (index: number) => setActive(((index % count) + count) % count);
+  const go = (index: number) => {
+    const next = ((index % count) + count) % count;
+    setActive(next);
+    setReach((furthest) => Math.max(furthest, next + 1));
+  };
 
   return (
     <div
@@ -59,7 +65,7 @@ export function HeroCarousel({ slides, labels }: { slides: ReactNode[]; labels: 
       aria-label="Featured premieres"
     >
       {slides.map((slide, index) => {
-        if (index > 0 && !restMounted) return null;
+        if (index > reach) return null;
         const isActive = index === active;
         return (
           <div

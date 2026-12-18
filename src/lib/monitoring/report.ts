@@ -51,11 +51,10 @@ export function keepReportable(event: ErrorEvent, hint: EventHint): ErrorEvent |
 /**
  * Reports an error the app caught itself: a page that crashed, a query or a write that failed.
  * Sentry is fetched on first use (it is already loaded once the page has), so nothing here adds
- * to the first load. Before Sentry has started, or without a DSN, nothing is sent.
+ * to the first load; through the module that started it, not the whole SDK (which brings session
+ * replay and feedback, unused). Before Sentry has started, or without a DSN, nothing is sent.
  */
 export function reportError(error: unknown): void {
   if (!env.NEXT_PUBLIC_SENTRY_DSN || !isReportable(error)) return;
-  void import("@sentry/nextjs").then((Sentry) =>
-    Sentry.captureException(error, { tags: requestTags(error) }),
-  );
+  void import("./start").then((monitoring) => monitoring.capture(error, requestTags(error)));
 }
