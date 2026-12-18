@@ -6,7 +6,7 @@ import { adminFilmPageSchema, adminFilmSchema } from "./films-schemas";
 import { adminMemberSchema, memberTwoFactorResetSchema } from "./members-schemas";
 import { adminOverviewSchema, adminPaymentPageSchema } from "./money-schemas";
 import { settingSchema, turnoverReportSchema } from "./settings-schemas";
-import { adminShowtimePageSchema } from "./showtimes-schemas";
+import { adminShowtimePageSchema, adminShowtimeSchema } from "./showtimes-schemas";
 import { auditEntriesPageSchema, staffMemberSchema } from "./staff-schemas";
 
 const meta = {
@@ -177,6 +177,25 @@ describe("admin schemas", () => {
       ],
       meta,
     });
+    const detail = adminShowtimeSchema.parse({
+      id: "s1",
+      movie: { id: "f1", title: "Sade", slug: "sade", posterPortrait: "https://x/p.jpg" },
+      startTime: at,
+      endTime: at,
+      basePrice: 5000,
+      publicPrice: 4000,
+      suite5Price: null,
+      suite10Price: 70000,
+      effectivePrices: { INDIVIDUAL: 5000, PUBLIC: 4000, PRIVATE_5: 30000, PRIVATE_10: 70000 },
+      currency: "NGN",
+      state: "UPCOMING",
+      cancelledAt: null,
+      cancellationReason: null,
+      tiers: [],
+      suites: [],
+      revenue: { payments: 0, gross: 0, gatewayFees: 0, producerShare: 0, platformShare: 0 },
+    });
+    expect(detail.effectivePrices.PRIVATE_5).toBe(30000);
     const owed = {
       id: "p1",
       reference: "KNV-4E099A5C-1793904609359",

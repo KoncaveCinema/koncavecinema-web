@@ -24,6 +24,28 @@ import { ShowtimeDialog } from "./showtime-dialog";
 
 const CRUMBS = [{ href: "/admin/showtimes", label: "Showtimes" }];
 
+/**
+ * What each room costs, before VAT and fees, from the API's own figures: "₦5,000 Solo · Public
+ * Hall ₦4,000 · Suite of 5 ₦30,000 (default) · Suite of 10 ₦70,000"
+ */
+export function roomPrices(
+  showtime: Pick<
+    AdminShowtime,
+    "effectivePrices" | "currency" | "publicPrice" | "suite5Price" | "suite10Price"
+  >,
+): string {
+  const money = (amount: number) => formatMoney(amount, showtime.currency);
+  const { INDIVIDUAL, PUBLIC, PRIVATE_5, PRIVATE_10 } = showtime.effectivePrices;
+  const room = (name: string, amount: number, set: number | null) =>
+    `${name} ${money(amount)}${set === null ? " (default)" : ""}`;
+  return [
+    `${money(INDIVIDUAL)} Solo`,
+    room("Public Hall", PUBLIC, showtime.publicPrice),
+    room("Suite of 5", PRIVATE_5, showtime.suite5Price),
+    room("Suite of 10", PRIVATE_10, showtime.suite10Price),
+  ].join(" · ");
+}
+
 /** /admin/showtimes/[id]: one screening's rooms, suites and money; change or cancel it. */
 export function ShowtimeDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -91,8 +113,7 @@ function ShowtimeDetail({
         meta={<StatusBadge kind="showtime" status={data.state} />}
         description={
           <>
-            {formatLagosDateTime(data.startTime, { year: true })} ·{" "}
-            {formatMoney(data.basePrice, data.currency)} base ·{" "}
+            {formatLagosDateTime(data.startTime, { year: true })} · {roomPrices(data)} ·{" "}
             <Link href={`/admin/films/${data.movie.id}`} className="underline underline-offset-4">
               Film page
             </Link>

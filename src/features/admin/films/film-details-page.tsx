@@ -437,7 +437,7 @@ function Showtimes({ film }: { film: AdminFilm }) {
           },
           {
             id: "price",
-            header: "Base price",
+            header: "Solo price",
             align: "end",
             cell: (showtime) => formatMoney(showtime.basePrice, showtime.currency),
           },
