@@ -162,4 +162,7 @@ export default withSentryConfig(nextConfig, {
   buildTimeInstrumentation: false,
   routeManifestInjection: false,
   suppressOnRouterTransitionStartWarning: true,
+  // Leave Sentry's tracing and debug code out of the build: it would still download and run
+  // after every page load, though tracing is switched off
+  bundleSizeOptimizations: { excludeTracing: true, excludeDebugStatements: true },
 });

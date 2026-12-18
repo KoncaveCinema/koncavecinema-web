@@ -7,7 +7,7 @@ import { ApiError, ErrorCode } from "@/api/errors";
 import { isReportable, keepReportable, reportError } from "./report";
 
 const captureException = vi.fn();
-vi.mock("@sentry/nextjs", () => ({ captureException }));
+vi.mock("@sentry/nextjs", () => ({ captureException, init: vi.fn(), setUser: vi.fn() }));
 vi.mock("@/env", () => ({
   env: { NEXT_PUBLIC_SENTRY_DSN: "https://key@o1.ingest.de.sentry.io/1" },
 }));
@@ -55,7 +55,8 @@ describe("what reaches Sentry", () => {
   it("reports what the app caught, with the request ID, and nothing expected", async () => {
     reportError(apiError(409, "SEAT_TAKEN"));
     reportError(apiError(500, ErrorCode.INTERNAL_ERROR));
-    await vi.waitFor(() => expect(captureException).toHaveBeenCalledOnce());
+    // Sentry's module is fetched on first use, which a cold test run takes a while over
+    await vi.waitFor(() => expect(captureException).toHaveBeenCalledOnce(), { timeout: 5000 });
     expect(captureException).toHaveBeenCalledWith(expect.any(ApiError), {
       tags: { request_id: "web-123" },
     });

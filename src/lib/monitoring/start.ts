@@ -1,4 +1,5 @@
-import * as Sentry from "@sentry/nextjs";
+// Named imports: what the browser needs of Sentry, and nothing else
+import { captureException, init, setUser } from "@sentry/nextjs";
 
 import { env } from "@/env";
 import { useSession } from "@/features/auth/session";
@@ -21,7 +22,7 @@ const UNWANTED = new Set(["BrowserTracing", "BrowserSession"]);
  * `instrumentation.ts`): ad blockers drop requests to Sentry's own address, not to ours.
  */
 export function startMonitoring(): void {
-  Sentry.init({
+  init({
     dsn: env.NEXT_PUBLIC_SENTRY_DSN,
     environment: env.NEXT_PUBLIC_VERCEL_ENV ?? "development",
     release: env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA,
@@ -32,7 +33,12 @@ export function startMonitoring(): void {
   });
 
   // Whose error it was, by account ID only, following sign-in and sign-out
-  const follow = (user: { id: string } | null) => Sentry.setUser(user ? { id: user.id } : null);
+  const follow = (user: { id: string } | null) => setUser(user ? { id: user.id } : null);
   follow(useSession.getState().user);
   useSession.subscribe((state) => follow(state.user));
+}
+
+/** Reports an error the app caught itself (`reportError`), with the API's request ID if any */
+export function capture(error: unknown, tags: Record<string, string>): void {
+  captureException(error, { tags });
 }
