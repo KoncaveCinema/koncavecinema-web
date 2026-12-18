@@ -8,7 +8,8 @@ import { ApiError, ErrorCode } from "@/api";
 import type { FeaturedPlacement } from "@/api/admin/featured-schemas";
 
 import { auditActionLabel, auditSummary } from "./audit/actions";
-import { refusal, showtimeChanges } from "./showtimes/showtime-dialog";
+import { refusal, showtimeChanges, suiteRefusal } from "./showtimes/showtime-dialog";
+import { roomPrices } from "./showtimes/showtime-details-page";
 import { hiddenText, moveInLineup } from "./featured/featured";
 import { readinessGroups, readinessSummary } from "./films/film-details-page";
 import { masterLocked } from "./films/media-panel";
@@ -277,16 +278,58 @@ describe("audit actions", () => {
   });
 
   it("sends only what changed when editing a showtime, never an unchanged price", () => {
-    const showtime = { startTime: "2026-12-05T19:00:00.000Z", basePrice: 5000 };
-    // Moving a screening with paid passes: the same price must stay out of the body
-    expect(showtimeChanges(showtime, "2026-12-05T20:00:00.000Z", 5000)).toEqual({
+    const rooms = { publicPrice: 4000, suite5Price: null, suite10Price: 70000 };
+    const showtime = { startTime: "2026-12-05T19:00:00.000Z", basePrice: 5000, ...rooms };
+    // Moving a screening with paid passes: the same prices must stay out of the body
+    expect(showtimeChanges(showtime, "2026-12-05T20:00:00.000Z", 5000, rooms)).toEqual({
       startTime: "2026-12-05T20:00:00.000Z",
     });
-    expect(showtimeChanges(showtime, "2026-12-05T19:00:00.000Z", 6000)).toEqual({
+    expect(showtimeChanges(showtime, "2026-12-05T19:00:00.000Z", 6000, rooms)).toEqual({
       basePrice: 6000,
     });
     // The same instant written differently is no change
-    expect(showtimeChanges(showtime, "2026-12-05T20:00:00+01:00", 5000)).toEqual({});
+    expect(showtimeChanges(showtime, "2026-12-05T20:00:00+01:00", 5000, rooms)).toEqual({});
+  });
+
+  it("sends a new room price, and a cleared one as null to restore the default", () => {
+    const showtime = {
+      startTime: "2026-12-05T19:00:00.000Z",
+      basePrice: 5000,
+      publicPrice: 4000,
+      suite5Price: null,
+      suite10Price: 70000,
+    };
+    const edited = { publicPrice: null, suite5Price: 32000, suite10Price: 70000 };
+    expect(showtimeChanges(showtime, showtime.startTime, 5000, edited)).toEqual({
+      publicPrice: null,
+      suite5Price: 32000,
+    });
+  });
+
+  it("puts a suite below its minimum under that suite, with the API's minimum", () => {
+    const below = new ApiError({
+      status: 400,
+      code: ErrorCode.SUITE_PRICE_BELOW_MINIMUM,
+      messages: ["The suite of 10 must cost at least NGN 60000."],
+      details: { tier: "PRIVATE_10", minimum: 60000 },
+    });
+    expect(suiteRefusal(below)).toEqual({
+      tier: "PRIVATE_10",
+      message: "The 10-seat suite can't cost less than ₦60,000.",
+    });
+    expect(suiteRefusal(new ApiError({ status: 400, code: "OTHER", messages: [] }))).toBe(null);
+  });
+
+  it("shows each room's price from the API, marking the defaults", () => {
+    expect(
+      roomPrices({
+        currency: "NGN",
+        publicPrice: 4000,
+        suite5Price: null,
+        suite10Price: 70000,
+        effectivePrices: { INDIVIDUAL: 5000, PUBLIC: 4000, PRIVATE_5: 30000, PRIVATE_10: 70000 },
+      }),
+    ).toBe("₦5,000 Solo · Public Hall ₦4,000 · Suite of 5 ₦30,000 (default) · Suite of 10 ₦70,000");
   });
 });
 
